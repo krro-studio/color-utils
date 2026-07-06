@@ -1,7 +1,5 @@
 package top.kzre.colorutils.blend;
 
-import top.kzre.colorutils.composite.PorterDuff;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
