@@ -5,81 +5,72 @@ import top.kzre.colorutils.MathUtils;
 public final class OKLab {
     private OKLab() {}
 
-    // 矩阵常量 (原 Clojure 中的 m1, m2 等)
-    private static final double[][] M1 = {
-            {0.4122214708, 0.5363325363, 0.0514459929},
-            {0.2119034982, 0.6806995451, 0.1073969566},
-            {0.0883024619, 0.2817188376, 0.6299787005}
+    private static final float[][] M1 = {
+            {0.4122214708f, 0.5363325363f, 0.0514459929f},
+            {0.2119034982f, 0.6806995451f, 0.1073969566f},
+            {0.0883024619f, 0.2817188376f, 0.6299787005f}
     };
-    private static final double[][] M2 = {
-            { 0.2104542553,  0.7936177850, -0.0040720468},
-            { 1.9779984951, -2.4285922050,  0.4505937099},
-            { 0.0259040371,  0.7827717662, -0.8086757660}
+    private static final float[][] M2 = {
+            { 0.2104542553f,  0.7936177850f, -0.0040720468f},
+            { 1.9779984951f, -2.4285922050f,  0.4505937099f},
+            { 0.0259040371f,  0.7827717662f, -0.8086757660f}
     };
-    // 逆矩阵（预先计算好以提高性能）
-    private static final double[][] M2_INV = {
-            { 1.0,  0.3963377774,  0.2158037573},
-            { 1.0, -0.1055613458, -0.0638541728},
-            { 1.0, -0.0894841775, -1.2914855480}
+    private static final float[][] M2_INV = {
+            { 1.0f,  0.3963377774f,  0.2158037573f},
+            { 1.0f, -0.1055613458f, -0.0638541728f},
+            { 1.0f, -0.0894841775f, -1.2914855480f}
     };
-    private static final double[][] M1_INV = {
-            { 4.0767416621, -3.3077115913,  0.2309699292},
-            {-1.2684380046,  2.6097574011, -0.3413193965},
-            {-0.0041960863, -0.7034186147,  1.7076147010}
+    private static final float[][] M1_INV = {
+            { 4.0767416621f, -3.3077115913f,  0.2309699292f},
+            {-1.2684380046f,  2.6097574011f, -0.3413193965f},
+            {-0.0041960863f, -0.7034186147f,  1.7076147010f}
     };
 
-    public static double[] okLab(double L, double a, double b) {
-        return new double[]{L, a, b};
+    public static float[] okLab(float L, float a, float b) {
+        return new float[]{L, a, b};
     }
 
-    /**
-     * 线性 RGB (0..1) -> OKLab
-     */
-    public static double[] fromLinearRgb(double[] linearRgb) {
-        double[] lms = MathUtils.matrixMultiply(M1, linearRgb);
+    public static float[] fromLinearRgb(float[] linearRgb) {
+        float[] lms = MathUtils.matrixMultiply(M1, linearRgb);  // 需要 float 矩阵乘法
         for (int i = 0; i < 3; i++) {
-            lms[i] = MathUtils.cubicRoot(lms[i]);
+            lms[i] = MathUtils.cubicRoot(lms[i]);               // 需要 float 立方根
         }
         return MathUtils.matrixMultiply(M2, lms);
     }
 
-    /**
-     * OKLab -> 线性 RGB (可能包含超出 0..1 的值)
-     */
-    public static double[] toLinearRgb(double[] okLab) {
-        double[] lms = MathUtils.matrixMultiply(M2_INV, okLab);
+    public static float[] toLinearRgb(float[] okLab) {
+        float[] lms = MathUtils.matrixMultiply(M2_INV, okLab);
         for (int i = 0; i < 3; i++) {
             lms[i] = lms[i] * lms[i] * lms[i];
         }
-        double[] rgb = MathUtils.matrixMultiply(M1_INV, lms);
-        // 钳制负值（调用者可进一步处理）
+        float[] rgb = MathUtils.matrixMultiply(M1_INV, lms);
         for (int i = 0; i < 3; i++) {
-            rgb[i] = Math.max(0.0, rgb[i]);
+            rgb[i] = rgb[i] > 0.0f ? rgb[i] : 0.0f;  // Math.max 替代
         }
         return rgb;
     }
 
-    // sRGB 便捷方法（使用 sRGB gamma）
-    private static double sRgbToLinear(double c) {
-        if (c <= 0.04045) return c / 12.92;
-        return Math.pow((c + 0.055) / 1.055, 2.4);
+    private static float sRgbToLinear(float c) {
+        if (c <= 0.04045f) return c / 12.92f;
+        return (float) Math.pow((c + 0.055f) / 1.055f, 2.4);
     }
-    private static double linearToSRgb(double c) {
-        if (c <= 0.0031308) return 12.92 * c;
-        return 1.055 * Math.pow(c, 1.0 / 2.4) - 0.055;
+    private static float linearToSRgb(float c) {
+        if (c <= 0.0031308f) return 12.92f * c;
+        return 1.055f * (float) Math.pow(c, 1.0 / 2.4) - 0.055f;
     }
 
-    public static double[] fromRgb(double[] rgb) {
-        double[] linear = new double[3];
+    public static float[] fromRgb(float[] rgb) {
+        float[] linear = new float[3];
         for (int i = 0; i < 3; i++) linear[i] = sRgbToLinear(rgb[i]);
         return fromLinearRgb(linear);
     }
 
-    public static double[] toRgb(double[] okLab) {
-        double[] linear = toLinearRgb(okLab);
-        double[] rgb = new double[3];
+    public static float[] toRgb(float[] okLab) {
+        float[] linear = toLinearRgb(okLab);
+        float[] rgb = new float[3];
         for (int i = 0; i < 3; i++) {
-            rgb[i] = Math.max(0.0, Math.min(1.0, linearToSRgb(linear[i])));
+            float val = linearToSRgb(linear[i]);
+            rgb[i] = (val > 1.0f) ? 1.0f : ((val < 0.0f) ? 0.0f : val); // clamp
         }
         return rgb;
     }

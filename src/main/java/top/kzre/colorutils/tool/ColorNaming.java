@@ -7,181 +7,181 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 颜色名称解析：W3C CSS 颜色名。
+ * 颜色名称解析：W3C CSS 颜色名（float 精度）。
  * 使用 CIEDE2000 色差寻找最接近的命名颜色。
  */
 public final class ColorNaming {
 
     private ColorNaming() {}
 
-    // ── 内置 W3C 颜色表（sRGB 浮点 0..1） ──────────────────
-    private static final Map<String, double[]> NAMED_COLORS = new HashMap<>();
+    // ── 内置 W3C 颜色表（sRGB 浮点 0..1，float 精度） ───────
+    private static final Map<String, float[]> NAMED_COLORS = new HashMap<>();
 
     static {
-        NAMED_COLORS.put("aliceblue",            new double[]{0.941, 0.973, 0.988});
-        NAMED_COLORS.put("antiquewhite",         new double[]{0.980, 0.922, 0.843});
-        NAMED_COLORS.put("aqua",                 new double[]{0.0,   1.0,   1.0  });
-        NAMED_COLORS.put("aquamarine",           new double[]{0.498, 1.0,   0.831});
-        NAMED_COLORS.put("azure",                new double[]{0.941, 1.0,   1.0  });
-        NAMED_COLORS.put("beige",                new double[]{0.961, 0.961, 0.863});
-        NAMED_COLORS.put("bisque",               new double[]{1.0,   0.894, 0.769});
-        NAMED_COLORS.put("black",                new double[]{0.0,   0.0,   0.0  });
-        NAMED_COLORS.put("blanchedalmond",       new double[]{1.0,   0.922, 0.804});
-        NAMED_COLORS.put("blue",                 new double[]{0.0,   0.0,   1.0  });
-        NAMED_COLORS.put("blueviolet",           new double[]{0.541, 0.169, 0.886});
-        NAMED_COLORS.put("brown",                new double[]{0.647, 0.165, 0.165});
-        NAMED_COLORS.put("burlywood",            new double[]{0.871, 0.722, 0.529});
-        NAMED_COLORS.put("cadetblue",            new double[]{0.373, 0.620, 0.627});
-        NAMED_COLORS.put("chartreuse",           new double[]{0.498, 1.0,   0.0  });
-        NAMED_COLORS.put("chocolate",            new double[]{0.824, 0.412, 0.118});
-        NAMED_COLORS.put("coral",                new double[]{1.0,   0.498, 0.314});
-        NAMED_COLORS.put("cornflowerblue",       new double[]{0.392, 0.584, 0.929});
-        NAMED_COLORS.put("cornsilk",             new double[]{1.0,   0.973, 0.863});
-        NAMED_COLORS.put("crimson",              new double[]{0.863, 0.078, 0.235});
-        NAMED_COLORS.put("cyan",                 new double[]{0.0,   1.0,   1.0  });
-        NAMED_COLORS.put("darkblue",             new double[]{0.0,   0.0,   0.545});
-        NAMED_COLORS.put("darkcyan",             new double[]{0.0,   0.545, 0.545});
-        NAMED_COLORS.put("darkgoldenrod",        new double[]{0.722, 0.525, 0.043});
-        NAMED_COLORS.put("darkgray",             new double[]{0.663, 0.663, 0.663});
-        NAMED_COLORS.put("darkgreen",            new double[]{0.0,   0.392, 0.0  });
-        NAMED_COLORS.put("darkkhaki",            new double[]{0.741, 0.718, 0.420});
-        NAMED_COLORS.put("darkmagenta",          new double[]{0.545, 0.0,   0.545});
-        NAMED_COLORS.put("darkolivegreen",       new double[]{0.333, 0.420, 0.184});
-        NAMED_COLORS.put("darkorange",           new double[]{1.0,   0.549, 0.0  });
-        NAMED_COLORS.put("darkorchid",           new double[]{0.6,   0.196, 0.8  });
-        NAMED_COLORS.put("darkred",              new double[]{0.545, 0.0,   0.0  });
-        NAMED_COLORS.put("darksalmon",           new double[]{0.914, 0.588, 0.478});
-        NAMED_COLORS.put("darkseagreen",         new double[]{0.561, 0.737, 0.561});
-        NAMED_COLORS.put("darkslateblue",        new double[]{0.282, 0.239, 0.545});
-        NAMED_COLORS.put("darkslategray",        new double[]{0.184, 0.310, 0.310});
-        NAMED_COLORS.put("darkturquoise",        new double[]{0.0,   0.808, 0.820});
-        NAMED_COLORS.put("darkviolet",           new double[]{0.580, 0.0,   0.827});
-        NAMED_COLORS.put("deeppink",             new double[]{1.0,   0.078, 0.576});
-        NAMED_COLORS.put("deepskyblue",          new double[]{0.0,   0.749, 1.0  });
-        NAMED_COLORS.put("dimgray",              new double[]{0.412, 0.412, 0.412});
-        NAMED_COLORS.put("dodgerblue",           new double[]{0.118, 0.565, 1.0  });
-        NAMED_COLORS.put("firebrick",            new double[]{0.698, 0.133, 0.133});
-        NAMED_COLORS.put("floralwhite",          new double[]{1.0,   0.980, 0.941});
-        NAMED_COLORS.put("forestgreen",          new double[]{0.133, 0.545, 0.133});
-        NAMED_COLORS.put("fuchsia",              new double[]{1.0,   0.0,   1.0  });
-        NAMED_COLORS.put("gainsboro",            new double[]{0.863, 0.863, 0.863});
-        NAMED_COLORS.put("ghostwhite",           new double[]{0.973, 0.973, 1.0  });
-        NAMED_COLORS.put("gold",                 new double[]{1.0,   0.843, 0.0  });
-        NAMED_COLORS.put("goldenrod",            new double[]{0.855, 0.647, 0.125});
-        NAMED_COLORS.put("gray",                 new double[]{0.502, 0.502, 0.502});
-        NAMED_COLORS.put("green",                new double[]{0.0,   0.502, 0.0  });
-        NAMED_COLORS.put("greenyellow",          new double[]{0.678, 1.0,   0.184});
-        NAMED_COLORS.put("honeydew",             new double[]{0.941, 1.0,   0.941});
-        NAMED_COLORS.put("hotpink",              new double[]{1.0,   0.412, 0.706});
-        NAMED_COLORS.put("indianred",            new double[]{0.804, 0.361, 0.361});
-        NAMED_COLORS.put("indigo",               new double[]{0.294, 0.0,   0.510});
-        NAMED_COLORS.put("ivory",                new double[]{1.0,   1.0,   0.941});
-        NAMED_COLORS.put("khaki",                new double[]{0.941, 0.902, 0.549});
-        NAMED_COLORS.put("lavender",             new double[]{0.902, 0.902, 0.980});
-        NAMED_COLORS.put("lavenderblush",        new double[]{1.0,   0.941, 0.961});
-        NAMED_COLORS.put("lawngreen",            new double[]{0.486, 0.988, 0.0  });
-        NAMED_COLORS.put("lemonchiffon",         new double[]{1.0,   0.980, 0.804});
-        NAMED_COLORS.put("lightblue",            new double[]{0.678, 0.847, 0.902});
-        NAMED_COLORS.put("lightcoral",           new double[]{0.941, 0.502, 0.502});
-        NAMED_COLORS.put("lightcyan",            new double[]{0.878, 1.0,   1.0  });
-        NAMED_COLORS.put("lightgoldenrodyellow", new double[]{0.980, 0.980, 0.824});
-        NAMED_COLORS.put("lightgray",            new double[]{0.827, 0.827, 0.827});
-        NAMED_COLORS.put("lightgreen",           new double[]{0.565, 0.933, 0.565});
-        NAMED_COLORS.put("lightpink",            new double[]{1.0,   0.714, 0.757});
-        NAMED_COLORS.put("lightsalmon",          new double[]{1.0,   0.627, 0.478});
-        NAMED_COLORS.put("lightseagreen",        new double[]{0.125, 0.698, 0.667});
-        NAMED_COLORS.put("lightskyblue",         new double[]{0.529, 0.808, 0.980});
-        NAMED_COLORS.put("lightslategray",       new double[]{0.467, 0.533, 0.6  });
-        NAMED_COLORS.put("lightsteelblue",       new double[]{0.690, 0.769, 0.871});
-        NAMED_COLORS.put("lightyellow",          new double[]{1.0,   1.0,   0.878});
-        NAMED_COLORS.put("lime",                 new double[]{0.0,   1.0,   0.0  });
-        NAMED_COLORS.put("limegreen",            new double[]{0.196, 0.804, 0.196});
-        NAMED_COLORS.put("linen",                new double[]{0.980, 0.941, 0.902});
-        NAMED_COLORS.put("magenta",              new double[]{1.0,   0.0,   1.0  });
-        NAMED_COLORS.put("maroon",               new double[]{0.502, 0.0,   0.0  });
-        NAMED_COLORS.put("mediumaquamarine",     new double[]{0.4,   0.804, 0.667});
-        NAMED_COLORS.put("mediumblue",           new double[]{0.0,   0.0,   0.804});
-        NAMED_COLORS.put("mediumorchid",         new double[]{0.729, 0.333, 0.827});
-        NAMED_COLORS.put("mediumpurple",         new double[]{0.576, 0.439, 0.859});
-        NAMED_COLORS.put("mediumseagreen",       new double[]{0.235, 0.702, 0.443});
-        NAMED_COLORS.put("mediumslateblue",      new double[]{0.482, 0.408, 0.933});
-        NAMED_COLORS.put("mediumspringgreen",    new double[]{0.0,   0.980, 0.604});
-        NAMED_COLORS.put("mediumturquoise",      new double[]{0.282, 0.820, 0.8  });
-        NAMED_COLORS.put("mediumvioletred",      new double[]{0.780, 0.082, 0.522});
-        NAMED_COLORS.put("midnightblue",         new double[]{0.098, 0.098, 0.439});
-        NAMED_COLORS.put("mintcream",            new double[]{0.961, 1.0,   0.980});
-        NAMED_COLORS.put("mistyrose",            new double[]{1.0,   0.894, 0.882});
-        NAMED_COLORS.put("moccasin",             new double[]{1.0,   0.894, 0.710});
-        NAMED_COLORS.put("navajowhite",          new double[]{1.0,   0.871, 0.678});
-        NAMED_COLORS.put("navy",                 new double[]{0.0,   0.0,   0.502});
-        NAMED_COLORS.put("oldlace",              new double[]{0.992, 0.961, 0.902});
-        NAMED_COLORS.put("olive",                new double[]{0.502, 0.502, 0.0  });
-        NAMED_COLORS.put("olivedrab",            new double[]{0.420, 0.557, 0.137});
-        NAMED_COLORS.put("orange",               new double[]{1.0,   0.647, 0.0  });
-        NAMED_COLORS.put("orangered",            new double[]{1.0,   0.271, 0.0  });
-        NAMED_COLORS.put("orchid",               new double[]{0.855, 0.439, 0.839});
-        NAMED_COLORS.put("palegoldenrod",        new double[]{0.933, 0.910, 0.667});
-        NAMED_COLORS.put("palegreen",            new double[]{0.596, 0.984, 0.596});
-        NAMED_COLORS.put("paleturquoise",        new double[]{0.686, 0.933, 0.933});
-        NAMED_COLORS.put("palevioletred",        new double[]{0.859, 0.439, 0.576});
-        NAMED_COLORS.put("papayawhip",           new double[]{1.0,   0.937, 0.835});
-        NAMED_COLORS.put("peachpuff",            new double[]{1.0,   0.855, 0.725});
-        NAMED_COLORS.put("peru",                 new double[]{0.804, 0.522, 0.247});
-        NAMED_COLORS.put("pink",                 new double[]{1.0,   0.753, 0.796});
-        NAMED_COLORS.put("plum",                 new double[]{0.867, 0.627, 0.867});
-        NAMED_COLORS.put("powderblue",           new double[]{0.690, 0.878, 0.902});
-        NAMED_COLORS.put("purple",               new double[]{0.502, 0.0,   0.502});
-        NAMED_COLORS.put("rebeccapurple",        new double[]{0.4,   0.2,   0.6  });
-        NAMED_COLORS.put("red",                  new double[]{1.0,   0.0,   0.0  });
-        NAMED_COLORS.put("rosybrown",            new double[]{0.737, 0.561, 0.561});
-        NAMED_COLORS.put("royalblue",            new double[]{0.255, 0.412, 0.882});
-        NAMED_COLORS.put("saddlebrown",          new double[]{0.545, 0.271, 0.075});
-        NAMED_COLORS.put("salmon",               new double[]{0.980, 0.502, 0.447});
-        NAMED_COLORS.put("sandybrown",           new double[]{0.957, 0.643, 0.376});
-        NAMED_COLORS.put("seagreen",             new double[]{0.180, 0.545, 0.341});
-        NAMED_COLORS.put("seashell",             new double[]{1.0,   0.961, 0.933});
-        NAMED_COLORS.put("sienna",               new double[]{0.627, 0.322, 0.176});
-        NAMED_COLORS.put("silver",               new double[]{0.753, 0.753, 0.753});
-        NAMED_COLORS.put("skyblue",              new double[]{0.529, 0.808, 0.922});
-        NAMED_COLORS.put("slateblue",            new double[]{0.416, 0.353, 0.804});
-        NAMED_COLORS.put("slategray",            new double[]{0.439, 0.502, 0.565});
-        NAMED_COLORS.put("snow",                 new double[]{1.0,   0.980, 0.980});
-        NAMED_COLORS.put("springgreen",          new double[]{0.0,   1.0,   0.498});
-        NAMED_COLORS.put("steelblue",            new double[]{0.275, 0.510, 0.706});
-        NAMED_COLORS.put("tan",                  new double[]{0.824, 0.706, 0.549});
-        NAMED_COLORS.put("teal",                 new double[]{0.0,   0.502, 0.502});
-        NAMED_COLORS.put("thistle",              new double[]{0.847, 0.749, 0.847});
-        NAMED_COLORS.put("tomato",               new double[]{1.0,   0.388, 0.278});
-        NAMED_COLORS.put("turquoise",            new double[]{0.251, 0.878, 0.816});
-        NAMED_COLORS.put("violet",               new double[]{0.933, 0.510, 0.933});
-        NAMED_COLORS.put("wheat",                new double[]{0.961, 0.871, 0.702});
-        NAMED_COLORS.put("white",                new double[]{1.0,   1.0,   1.0  });
-        NAMED_COLORS.put("whitesmoke",           new double[]{0.961, 0.961, 0.961});
-        NAMED_COLORS.put("yellow",               new double[]{1.0,   1.0,   0.0  });
-        NAMED_COLORS.put("yellowgreen",          new double[]{0.604, 0.804, 0.196});
+        NAMED_COLORS.put("aliceblue",            new float[]{0.941f, 0.973f, 0.988f});
+        NAMED_COLORS.put("antiquewhite",         new float[]{0.980f, 0.922f, 0.843f});
+        NAMED_COLORS.put("aqua",                 new float[]{0.0f,   1.0f,   1.0f  });
+        NAMED_COLORS.put("aquamarine",           new float[]{0.498f, 1.0f,   0.831f});
+        NAMED_COLORS.put("azure",                new float[]{0.941f, 1.0f,   1.0f  });
+        NAMED_COLORS.put("beige",                new float[]{0.961f, 0.961f, 0.863f});
+        NAMED_COLORS.put("bisque",               new float[]{1.0f,   0.894f, 0.769f});
+        NAMED_COLORS.put("black",                new float[]{0.0f,   0.0f,   0.0f  });
+        NAMED_COLORS.put("blanchedalmond",       new float[]{1.0f,   0.922f, 0.804f});
+        NAMED_COLORS.put("blue",                 new float[]{0.0f,   0.0f,   1.0f  });
+        NAMED_COLORS.put("blueviolet",           new float[]{0.541f, 0.169f, 0.886f});
+        NAMED_COLORS.put("brown",                new float[]{0.647f, 0.165f, 0.165f});
+        NAMED_COLORS.put("burlywood",            new float[]{0.871f, 0.722f, 0.529f});
+        NAMED_COLORS.put("cadetblue",            new float[]{0.373f, 0.620f, 0.627f});
+        NAMED_COLORS.put("chartreuse",           new float[]{0.498f, 1.0f,   0.0f  });
+        NAMED_COLORS.put("chocolate",            new float[]{0.824f, 0.412f, 0.118f});
+        NAMED_COLORS.put("coral",                new float[]{1.0f,   0.498f, 0.314f});
+        NAMED_COLORS.put("cornflowerblue",       new float[]{0.392f, 0.584f, 0.929f});
+        NAMED_COLORS.put("cornsilk",             new float[]{1.0f,   0.973f, 0.863f});
+        NAMED_COLORS.put("crimson",              new float[]{0.863f, 0.078f, 0.235f});
+        NAMED_COLORS.put("cyan",                 new float[]{0.0f,   1.0f,   1.0f  });
+        NAMED_COLORS.put("darkblue",             new float[]{0.0f,   0.0f,   0.545f});
+        NAMED_COLORS.put("darkcyan",             new float[]{0.0f,   0.545f, 0.545f});
+        NAMED_COLORS.put("darkgoldenrod",        new float[]{0.722f, 0.525f, 0.043f});
+        NAMED_COLORS.put("darkgray",             new float[]{0.663f, 0.663f, 0.663f});
+        NAMED_COLORS.put("darkgreen",            new float[]{0.0f,   0.392f, 0.0f  });
+        NAMED_COLORS.put("darkkhaki",            new float[]{0.741f, 0.718f, 0.420f});
+        NAMED_COLORS.put("darkmagenta",          new float[]{0.545f, 0.0f,   0.545f});
+        NAMED_COLORS.put("darkolivegreen",       new float[]{0.333f, 0.420f, 0.184f});
+        NAMED_COLORS.put("darkorange",           new float[]{1.0f,   0.549f, 0.0f  });
+        NAMED_COLORS.put("darkorchid",           new float[]{0.6f,   0.196f, 0.8f  });
+        NAMED_COLORS.put("darkred",              new float[]{0.545f, 0.0f,   0.0f  });
+        NAMED_COLORS.put("darksalmon",           new float[]{0.914f, 0.588f, 0.478f});
+        NAMED_COLORS.put("darkseagreen",         new float[]{0.561f, 0.737f, 0.561f});
+        NAMED_COLORS.put("darkslateblue",        new float[]{0.282f, 0.239f, 0.545f});
+        NAMED_COLORS.put("darkslategray",        new float[]{0.184f, 0.310f, 0.310f});
+        NAMED_COLORS.put("darkturquoise",        new float[]{0.0f,   0.808f, 0.820f});
+        NAMED_COLORS.put("darkviolet",           new float[]{0.580f, 0.0f,   0.827f});
+        NAMED_COLORS.put("deeppink",             new float[]{1.0f,   0.078f, 0.576f});
+        NAMED_COLORS.put("deepskyblue",          new float[]{0.0f,   0.749f, 1.0f  });
+        NAMED_COLORS.put("dimgray",              new float[]{0.412f, 0.412f, 0.412f});
+        NAMED_COLORS.put("dodgerblue",           new float[]{0.118f, 0.565f, 1.0f  });
+        NAMED_COLORS.put("firebrick",            new float[]{0.698f, 0.133f, 0.133f});
+        NAMED_COLORS.put("floralwhite",          new float[]{1.0f,   0.980f, 0.941f});
+        NAMED_COLORS.put("forestgreen",          new float[]{0.133f, 0.545f, 0.133f});
+        NAMED_COLORS.put("fuchsia",              new float[]{1.0f,   0.0f,   1.0f  });
+        NAMED_COLORS.put("gainsboro",            new float[]{0.863f, 0.863f, 0.863f});
+        NAMED_COLORS.put("ghostwhite",           new float[]{0.973f, 0.973f, 1.0f  });
+        NAMED_COLORS.put("gold",                 new float[]{1.0f,   0.843f, 0.0f  });
+        NAMED_COLORS.put("goldenrod",            new float[]{0.855f, 0.647f, 0.125f});
+        NAMED_COLORS.put("gray",                 new float[]{0.502f, 0.502f, 0.502f});
+        NAMED_COLORS.put("green",                new float[]{0.0f,   0.502f, 0.0f  });
+        NAMED_COLORS.put("greenyellow",          new float[]{0.678f, 1.0f,   0.184f});
+        NAMED_COLORS.put("honeydew",             new float[]{0.941f, 1.0f,   0.941f});
+        NAMED_COLORS.put("hotpink",              new float[]{1.0f,   0.412f, 0.706f});
+        NAMED_COLORS.put("indianred",            new float[]{0.804f, 0.361f, 0.361f});
+        NAMED_COLORS.put("indigo",               new float[]{0.294f, 0.0f,   0.510f});
+        NAMED_COLORS.put("ivory",                new float[]{1.0f,   1.0f,   0.941f});
+        NAMED_COLORS.put("khaki",                new float[]{0.941f, 0.902f, 0.549f});
+        NAMED_COLORS.put("lavender",             new float[]{0.902f, 0.902f, 0.980f});
+        NAMED_COLORS.put("lavenderblush",        new float[]{1.0f,   0.941f, 0.961f});
+        NAMED_COLORS.put("lawngreen",            new float[]{0.486f, 0.988f, 0.0f  });
+        NAMED_COLORS.put("lemonchiffon",         new float[]{1.0f,   0.980f, 0.804f});
+        NAMED_COLORS.put("lightblue",            new float[]{0.678f, 0.847f, 0.902f});
+        NAMED_COLORS.put("lightcoral",           new float[]{0.941f, 0.502f, 0.502f});
+        NAMED_COLORS.put("lightcyan",            new float[]{0.878f, 1.0f,   1.0f  });
+        NAMED_COLORS.put("lightgoldenrodyellow", new float[]{0.980f, 0.980f, 0.824f});
+        NAMED_COLORS.put("lightgray",            new float[]{0.827f, 0.827f, 0.827f});
+        NAMED_COLORS.put("lightgreen",           new float[]{0.565f, 0.933f, 0.565f});
+        NAMED_COLORS.put("lightpink",            new float[]{1.0f,   0.714f, 0.757f});
+        NAMED_COLORS.put("lightsalmon",          new float[]{1.0f,   0.627f, 0.478f});
+        NAMED_COLORS.put("lightseagreen",        new float[]{0.125f, 0.698f, 0.667f});
+        NAMED_COLORS.put("lightskyblue",         new float[]{0.529f, 0.808f, 0.980f});
+        NAMED_COLORS.put("lightslategray",       new float[]{0.467f, 0.533f, 0.6f  });
+        NAMED_COLORS.put("lightsteelblue",       new float[]{0.690f, 0.769f, 0.871f});
+        NAMED_COLORS.put("lightyellow",          new float[]{1.0f,   1.0f,   0.878f});
+        NAMED_COLORS.put("lime",                 new float[]{0.0f,   1.0f,   0.0f  });
+        NAMED_COLORS.put("limegreen",            new float[]{0.196f, 0.804f, 0.196f});
+        NAMED_COLORS.put("linen",                new float[]{0.980f, 0.941f, 0.902f});
+        NAMED_COLORS.put("magenta",              new float[]{1.0f,   0.0f,   1.0f  });
+        NAMED_COLORS.put("maroon",               new float[]{0.502f, 0.0f,   0.0f  });
+        NAMED_COLORS.put("mediumaquamarine",     new float[]{0.4f,   0.804f, 0.667f});
+        NAMED_COLORS.put("mediumblue",           new float[]{0.0f,   0.0f,   0.804f});
+        NAMED_COLORS.put("mediumorchid",         new float[]{0.729f, 0.333f, 0.827f});
+        NAMED_COLORS.put("mediumpurple",         new float[]{0.576f, 0.439f, 0.859f});
+        NAMED_COLORS.put("mediumseagreen",       new float[]{0.235f, 0.702f, 0.443f});
+        NAMED_COLORS.put("mediumslateblue",      new float[]{0.482f, 0.408f, 0.933f});
+        NAMED_COLORS.put("mediumspringgreen",    new float[]{0.0f,   0.980f, 0.604f});
+        NAMED_COLORS.put("mediumturquoise",      new float[]{0.282f, 0.820f, 0.8f  });
+        NAMED_COLORS.put("mediumvioletred",      new float[]{0.780f, 0.082f, 0.522f});
+        NAMED_COLORS.put("midnightblue",         new float[]{0.098f, 0.098f, 0.439f});
+        NAMED_COLORS.put("mintcream",            new float[]{0.961f, 1.0f,   0.980f});
+        NAMED_COLORS.put("mistyrose",            new float[]{1.0f,   0.894f, 0.882f});
+        NAMED_COLORS.put("moccasin",             new float[]{1.0f,   0.894f, 0.710f});
+        NAMED_COLORS.put("navajowhite",          new float[]{1.0f,   0.871f, 0.678f});
+        NAMED_COLORS.put("navy",                 new float[]{0.0f,   0.0f,   0.502f});
+        NAMED_COLORS.put("oldlace",              new float[]{0.992f, 0.961f, 0.902f});
+        NAMED_COLORS.put("olive",                new float[]{0.502f, 0.502f, 0.0f  });
+        NAMED_COLORS.put("olivedrab",            new float[]{0.420f, 0.557f, 0.137f});
+        NAMED_COLORS.put("orange",               new float[]{1.0f,   0.647f, 0.0f  });
+        NAMED_COLORS.put("orangered",            new float[]{1.0f,   0.271f, 0.0f  });
+        NAMED_COLORS.put("orchid",               new float[]{0.855f, 0.439f, 0.839f});
+        NAMED_COLORS.put("palegoldenrod",        new float[]{0.933f, 0.910f, 0.667f});
+        NAMED_COLORS.put("palegreen",            new float[]{0.596f, 0.984f, 0.596f});
+        NAMED_COLORS.put("paleturquoise",        new float[]{0.686f, 0.933f, 0.933f});
+        NAMED_COLORS.put("palevioletred",        new float[]{0.859f, 0.439f, 0.576f});
+        NAMED_COLORS.put("papayawhip",           new float[]{1.0f,   0.937f, 0.835f});
+        NAMED_COLORS.put("peachpuff",            new float[]{1.0f,   0.855f, 0.725f});
+        NAMED_COLORS.put("peru",                 new float[]{0.804f, 0.522f, 0.247f});
+        NAMED_COLORS.put("pink",                 new float[]{1.0f,   0.753f, 0.796f});
+        NAMED_COLORS.put("plum",                 new float[]{0.867f, 0.627f, 0.867f});
+        NAMED_COLORS.put("powderblue",           new float[]{0.690f, 0.878f, 0.902f});
+        NAMED_COLORS.put("purple",               new float[]{0.502f, 0.0f,   0.502f});
+        NAMED_COLORS.put("rebeccapurple",        new float[]{0.4f,   0.2f,   0.6f  });
+        NAMED_COLORS.put("red",                  new float[]{1.0f,   0.0f,   0.0f  });
+        NAMED_COLORS.put("rosybrown",            new float[]{0.737f, 0.561f, 0.561f});
+        NAMED_COLORS.put("royalblue",            new float[]{0.255f, 0.412f, 0.882f});
+        NAMED_COLORS.put("saddlebrown",          new float[]{0.545f, 0.271f, 0.075f});
+        NAMED_COLORS.put("salmon",               new float[]{0.980f, 0.502f, 0.447f});
+        NAMED_COLORS.put("sandybrown",           new float[]{0.957f, 0.643f, 0.376f});
+        NAMED_COLORS.put("seagreen",             new float[]{0.180f, 0.545f, 0.341f});
+        NAMED_COLORS.put("seashell",             new float[]{1.0f,   0.961f, 0.933f});
+        NAMED_COLORS.put("sienna",               new float[]{0.627f, 0.322f, 0.176f});
+        NAMED_COLORS.put("silver",               new float[]{0.753f, 0.753f, 0.753f});
+        NAMED_COLORS.put("skyblue",              new float[]{0.529f, 0.808f, 0.922f});
+        NAMED_COLORS.put("slateblue",            new float[]{0.416f, 0.353f, 0.804f});
+        NAMED_COLORS.put("slategray",            new float[]{0.439f, 0.502f, 0.565f});
+        NAMED_COLORS.put("snow",                 new float[]{1.0f,   0.980f, 0.980f});
+        NAMED_COLORS.put("springgreen",          new float[]{0.0f,   1.0f,   0.498f});
+        NAMED_COLORS.put("steelblue",            new float[]{0.275f, 0.510f, 0.706f});
+        NAMED_COLORS.put("tan",                  new float[]{0.824f, 0.706f, 0.549f});
+        NAMED_COLORS.put("teal",                 new float[]{0.0f,   0.502f, 0.502f});
+        NAMED_COLORS.put("thistle",              new float[]{0.847f, 0.749f, 0.847f});
+        NAMED_COLORS.put("tomato",               new float[]{1.0f,   0.388f, 0.278f});
+        NAMED_COLORS.put("turquoise",            new float[]{0.251f, 0.878f, 0.816f});
+        NAMED_COLORS.put("violet",               new float[]{0.933f, 0.510f, 0.933f});
+        NAMED_COLORS.put("wheat",                new float[]{0.961f, 0.871f, 0.702f});
+        NAMED_COLORS.put("white",                new float[]{1.0f,   1.0f,   1.0f  });
+        NAMED_COLORS.put("whitesmoke",           new float[]{0.961f, 0.961f, 0.961f});
+        NAMED_COLORS.put("yellow",               new float[]{1.0f,   1.0f,   0.0f  });
+        NAMED_COLORS.put("yellowgreen",          new float[]{0.604f, 0.804f, 0.196f});
     }
 
     /**
-     * 根据颜色名称字符串（忽略大小写）返回 RGB 向量 [r, g, b]。
-     * @param name 颜色名，如 "red", "DarkGray"
-     * @return RGB 数组，0..1，若未找到返回 null
+     * 根据颜色名称返回 RGB 向量（float 精度）。
+     * @param name 颜色名，忽略大小写
+     * @return float[3] 分量 0..1，未找到返回 null
      */
-    public static double[] lookupName(String name) {
+    public static float[] lookupName(String name) {
         return NAMED_COLORS.get(name.toLowerCase());
     }
 
     /**
-     * 返回与给定 RGB 颜色最接近的 W3C 颜色名（使用 CIEDE2000 色差）。
+     * 返回与给定 sRGB 颜色最接近的 W3C 颜色名（使用 CIEDE2000 色差）。
      * @param rgb sRGB 颜色 [r,g,b] 0..1
      * @return 最接近的 W3C 颜色名称
      */
-    public static String nearestName(double[] rgb) {
-        double[] labIn = Lab.fromRgb(rgb);
-        double minDist = Double.MAX_VALUE;
+    public static String nearestName(float[] rgb) {
+        float[] labIn = Lab.fromRgb(rgb);
+        float minDist = Float.MAX_VALUE;
         String bestName = "";
-        for (Map.Entry<String, double[]> entry : NAMED_COLORS.entrySet()) {
-            double[] labNamed = Lab.fromRgb(entry.getValue());
-            double d = Distance.deltaE2000(labIn, labNamed);
+        for (Map.Entry<String, float[]> entry : NAMED_COLORS.entrySet()) {
+            float[] labNamed = Lab.fromRgb(entry.getValue());
+            float d = Distance.deltaE2000(labIn, labNamed);
             if (d < minDist) {
                 minDist = d;
                 bestName = entry.getKey();

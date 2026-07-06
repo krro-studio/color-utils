@@ -1,7 +1,7 @@
 package top.kzre.colorutils;
 
 /**
- * 颜色距离与对比度计算。
+ * 颜色距离与对比度计算（float 精度）。
  * 包括 CIE76、CIE94、CIEDE2000 色差以及 WCAG 相对亮度和对比度。
  */
 public final class Distance {
@@ -11,186 +11,169 @@ public final class Distance {
     }
 
     // ── 常量 ────────────────────────────────────────────────
-    private static final double KL = 1.0;
-    private static final double KC = 1.0;
-    private static final double KH = 1.0;
-    private static final double K1 = 0.045;
-    private static final double K2 = 0.015;
+    private static final float KL = 1.0f;
+    private static final float KC = 1.0f;
+    private static final float KH = 1.0f;
+    private static final float K1 = 0.045f;
+    private static final float K2 = 0.015f;
 
     // ── ΔE76 ────────────────────────────────────────────────
-    /**
-     * CIE76 色差：两个 CIELAB 颜色之间的欧几里得距离。
-     * @param lab1 第一个 Lab 颜色 [L, a, b]
-     * @param lab2 第二个 Lab 颜色 [L, a, b]
-     * @return ΔE76 值
-     */
-    public static double deltaE76(double[] lab1, double[] lab2) {
-        double dL = lab1[0] - lab2[0];
-        double da = lab1[1] - lab2[1];
-        double db = lab1[2] - lab2[2];
-        return Math.sqrt(dL * dL + da * da + db * db);
+    public static float deltaE76(float[] lab1, float[] lab2) {
+        float dL = lab1[0] - lab2[0];
+        float da = lab1[1] - lab2[1];
+        float db = lab1[2] - lab2[2];
+        return (float) Math.sqrt(dL * dL + da * da + db * db);
     }
 
     // ── ΔE94 ────────────────────────────────────────────────
-    /**
-     * CIE94 色差：加权距离，常用于纺织品。
-     * @param lab1 第一个 Lab 颜色
-     * @param lab2 第二个 Lab 颜色
-     * @return ΔE94 值
-     */
-    public static double deltaE94(double[] lab1, double[] lab2) {
-        double L1 = lab1[0], a1 = lab1[1], b1 = lab1[2];
-        double L2 = lab2[0], a2 = lab2[1], b2 = lab2[2];
+    public static float deltaE94(float[] lab1, float[] lab2) {
+        float L1 = lab1[0], a1 = lab1[1], b1 = lab1[2];
+        float L2 = lab2[0], a2 = lab2[1], b2 = lab2[2];
 
-        double dL = L1 - L2;
-        double C1 = Math.sqrt(a1 * a1 + b1 * b1);
-        double C2 = Math.sqrt(a2 * a2 + b2 * b2);
-        double dC = C1 - C2;
+        float dL = L1 - L2;
+        float C1 = (float) Math.sqrt(a1 * a1 + b1 * b1);
+        float C2 = (float) Math.sqrt(a2 * a2 + b2 * b2);
+        float dC = C1 - C2;
 
-        double da = a1 - a2;
-        double db = b1 - b2;
-        double dH2 = da * da + db * db - dC * dC;
-        double dH = (dH2 >= 0.0) ? Math.sqrt(dH2) : 0.0;
+        float da = a1 - a2;
+        float db = b1 - b2;
+        float dH2 = da * da + db * db - dC * dC;
+        float dH = (dH2 >= 0.0f) ? (float) Math.sqrt(dH2) : 0.0f;
 
-        double SL = 1.0;
-        double SC = 1.0 + K1 * C1;
-        double SH = 1.0 + K2 * C1;
+        float SL = 1.0f;
+        float SC = 1.0f + K1 * C1;
+        float SH = 1.0f + K2 * C1;
 
-        double dLSl = dL / (KL * SL);
-        double dCSc = dC / (KC * SC);
-        double dHSh = dH / (KH * SH);
+        float dLSl = dL / (KL * SL);
+        float dCSc = dC / (KC * SC);
+        float dHSh = dH / (KH * SH);
 
-        return Math.sqrt(dLSl * dLSl + dCSc * dCSc + dHSh * dHSh);
+        return (float) Math.sqrt(dLSl * dLSl + dCSc * dCSc + dHSh * dHSh);
     }
 
     // ── ΔE2000 ──────────────────────────────────────────────
-    /**
-     * CIEDE2000 色差：目前最准确的感知色差公式。
-     * @param lab1 第一个 Lab 颜色
-     * @param lab2 第二个 Lab 颜色
-     * @return ΔE2000 值
-     */
-    public static double deltaE2000(double[] lab1, double[] lab2) {
-        double L1 = lab1[0], a1 = lab1[1], b1 = lab1[2];
-        double L2 = lab2[0], a2 = lab2[1], b2 = lab2[2];
+    public static float deltaE2000(float[] lab1, float[] lab2) {
+        float L1 = lab1[0], a1 = lab1[1], b1 = lab1[2];
+        float L2 = lab2[0], a2 = lab2[1], b2 = lab2[2];
 
-        // 1. 计算 C1, C2
-        double C1 = Math.sqrt(a1 * a1 + b1 * b1);
-        double C2 = Math.sqrt(a2 * a2 + b2 * b2);
-        double C_ = (C1 + C2) / 2.0;
+        // 1. C1, C2
+        float C1 = (float) Math.sqrt(a1 * a1 + b1 * b1);
+        float C2 = (float) Math.sqrt(a2 * a2 + b2 * b2);
+        float C_ = (C1 + C2) / 2.0f;
 
-        // 2. 计算 G
-        double C_7 = Math.pow(C_, 7);
-        double G = 0.5 * (1.0 - Math.sqrt(C_7 / (C_7 + Math.pow(25, 7))));
+        // 2. G
+        float C_7 = (float) Math.pow(C_, 7);
+        float G = 0.5f * (1.0f - (float) Math.sqrt(C_7 / (C_7 + (float) Math.pow(25, 7))));
 
-        // 3. 调整 a'
-        double a1Prime = a1 * (1.0 + G);
-        double a2Prime = a2 * (1.0 + G);
+        // 3. a'
+        float a1Prime = a1 * (1.0f + G);
+        float a2Prime = a2 * (1.0f + G);
 
-        // 4. 重新计算 C', h'
-        double C1Prime = Math.sqrt(a1Prime * a1Prime + b1 * b1);
-        double C2Prime = Math.sqrt(a2Prime * a2Prime + b2 * b2);
-        double CPrime_ = (C1Prime + C2Prime) / 2.0;
+        // 4. C', h'
+        float C1Prime = (float) Math.sqrt(a1Prime * a1Prime + b1 * b1);
+        float C2Prime = (float) Math.sqrt(a2Prime * a2Prime + b2 * b2);
+        float CPrime_ = (C1Prime + C2Prime) / 2.0f;
 
-        double h1Prime = (a1Prime == 0 && b1 == 0) ? 0.0
-                : Math.toDegrees(Math.atan2(b1, a1Prime));
-        if (h1Prime < 0) h1Prime += 360.0;
-        double h2Prime = (a2Prime == 0 && b2 == 0) ? 0.0
-                : Math.toDegrees(Math.atan2(b2, a2Prime));
-        if (h2Prime < 0) h2Prime += 360.0;
-
-        // 5. 计算 ΔL', ΔC', Δh'
-        double dLPrime = L2 - L1;
-        double dCPrime = C2Prime - C1Prime;
-
-        double dhPrime;
-        if (C1Prime == 0.0 || C2Prime == 0.0) {
-            dhPrime = 0.0;
+        float h1Prime;
+        if (a1Prime == 0.0f && b1 == 0.0f) {
+            h1Prime = 0.0f;
         } else {
-            double diff = h2Prime - h1Prime;
-            if (Math.abs(diff) <= 180.0) {
+            h1Prime = (float) Math.toDegrees(Math.atan2(b1, a1Prime));
+            if (h1Prime < 0.0f) h1Prime += 360.0f;
+        }
+
+        float h2Prime;
+        if (a2Prime == 0.0f && b2 == 0.0f) {
+            h2Prime = 0.0f;
+        } else {
+            h2Prime = (float) Math.toDegrees(Math.atan2(b2, a2Prime));
+            if (h2Prime < 0.0f) h2Prime += 360.0f;
+        }
+
+        // 5. ΔL', ΔC', Δh'
+        float dLPrime = L2 - L1;
+        float dCPrime = C2Prime - C1Prime;
+
+        float dhPrime;
+        if (C1Prime == 0.0f || C2Prime == 0.0f) {
+            dhPrime = 0.0f;
+        } else {
+            float diff = h2Prime - h1Prime;
+            if (Math.abs(diff) <= 180.0f) {
                 dhPrime = diff;
-            } else if (diff > 180.0) {
-                dhPrime = diff - 360.0;
+            } else if (diff > 180.0f) {
+                dhPrime = diff - 360.0f;
             } else {
-                dhPrime = diff + 360.0;
+                dhPrime = diff + 360.0f;
             }
         }
-        double dHPrime = 2.0 * Math.sqrt(C1Prime * C2Prime)
-                * Math.sin(Math.toRadians(dhPrime / 2.0));
+        float dHPrime = 2.0f * (float) Math.sqrt(C1Prime * C2Prime)
+                * (float) Math.sin(Math.toRadians(dhPrime / 2.0f));
 
-        // 6. 计算权重 SL, SC, SH
-        double LPrime_ = (L1 + L2) / 2.0;
-        double hPrime_;
-        if (C1Prime == 0.0 || C2Prime == 0.0) {
+        // 6. SL, SC, SH
+        float LPrime_ = (L1 + L2) / 2.0f;
+        float hPrime_;
+        if (C1Prime == 0.0f || C2Prime == 0.0f) {
             hPrime_ = h1Prime + h2Prime;
         } else {
-            double diff = Math.abs(h1Prime - h2Prime);
-            if (diff <= 180.0) {
-                hPrime_ = (h1Prime + h2Prime) / 2.0;
-            } else if (h1Prime + h2Prime < 360.0) {
-                hPrime_ = (h1Prime + h2Prime + 360.0) / 2.0;
+            float diff = Math.abs(h1Prime - h2Prime);
+            if (diff <= 180.0f) {
+                hPrime_ = (h1Prime + h2Prime) / 2.0f;
+            } else if (h1Prime + h2Prime < 360.0f) {
+                hPrime_ = (h1Prime + h2Prime + 360.0f) / 2.0f;
             } else {
-                hPrime_ = (h1Prime + h2Prime - 360.0) / 2.0;
+                hPrime_ = (h1Prime + h2Prime - 360.0f) / 2.0f;
             }
         }
 
-        double T = 1.0
-                - 0.17 * Math.cos(Math.toRadians(hPrime_ - 30.0))
-                + 0.24 * Math.cos(Math.toRadians(2.0 * hPrime_))
-                + 0.32 * Math.cos(Math.toRadians(3.0 * hPrime_ + 6.0))
-                - 0.20 * Math.cos(Math.toRadians(4.0 * hPrime_ - 63.0));
+        float T = 1.0f
+                - 0.17f * (float) Math.cos(Math.toRadians(hPrime_ - 30.0f))
+                + 0.24f * (float) Math.cos(Math.toRadians(2.0f * hPrime_))
+                + 0.32f * (float) Math.cos(Math.toRadians(3.0f * hPrime_ + 6.0f))
+                - 0.20f * (float) Math.cos(Math.toRadians(4.0f * hPrime_ - 63.0f));
 
-        double deltaTheta = 30.0 * Math.exp(-Math.pow((hPrime_ - 275.0) / 25.0, 2));
-        double RC = 2.0 * Math.sqrt(Math.pow(CPrime_, 7) / (Math.pow(CPrime_, 7) + Math.pow(25, 7)));
-        double RT = -RC * Math.sin(Math.toRadians(2.0 * deltaTheta));
+        float deltaTheta = 30.0f * (float) Math.exp(-Math.pow((hPrime_ - 275.0f) / 25.0f, 2));
+        float RC = 2.0f * (float) Math.sqrt((float) Math.pow(CPrime_, 7) / ((float) Math.pow(CPrime_, 7) + (float) Math.pow(25, 7)));
+        float RT = -RC * (float) Math.sin(Math.toRadians(2.0f * deltaTheta));
 
-        double SL = 1.0 + (0.015 * Math.pow(LPrime_ - 50.0, 2))
-                / Math.sqrt(20.0 + Math.pow(LPrime_ - 50.0, 2));
-        double SC = 1.0 + 0.045 * CPrime_;
-        double SH = 1.0 + 0.015 * CPrime_ * T;
+        float SL = 1.0f + (0.015f * (float) Math.pow(LPrime_ - 50.0f, 2))
+                / (float) Math.sqrt(20.0f + (float) Math.pow(LPrime_ - 50.0f, 2));
+        float SC = 1.0f + 0.045f * CPrime_;
+        float SH = 1.0f + 0.015f * CPrime_ * T;
 
-        // 7. 计算最终 ΔE2000
-        double dLKlSl = dLPrime / (KL * SL);
-        double dCKcSc = dCPrime / (KC * SC);
-        double dHKhSh = dHPrime / (KH * SH);
+        // 7. ΔE2000
+        float dLKlSl = dLPrime / (KL * SL);
+        float dCKcSc = dCPrime / (KC * SC);
+        float dHKhSh = dHPrime / (KH * SH);
 
-        return Math.sqrt(dLKlSl * dLKlSl + dCKcSc * dCKcSc + dHKhSh * dHKhSh
+        return (float) Math.sqrt(dLKlSl * dLKlSl + dCKcSc * dCKcSc + dHKhSh * dHKhSh
                 + RT * dCKcSc * dHKhSh);
     }
 
     // ── WCAG 相对亮度 ─────────────────────────────────────
-    /**
-     * 计算 sRGB 颜色的相对亮度 (WCAG 2.1)。
-     * @param rgb sRGB 颜色 [r, g, b]，各分量 0..1
-     * @return 相对亮度
-     */
-    public static double relativeLuminance(double[] rgb) {
-        double r = linearize(rgb[0]);
-        double g = linearize(rgb[1]);
-        double b = linearize(rgb[2]);
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    public static float relativeLuminance(float[] rgb) {
+        float r = linearize(rgb[0]);
+        float g = linearize(rgb[1]);
+        float b = linearize(rgb[2]);
+        return 0.2126f * r + 0.7152f * g + 0.0722f * b;
     }
 
-    private static double linearize(double component) {
-        if (component <= 0.03928) {
-            return component / 12.92;
+    private static float linearize(float component) {
+        if (component <= 0.03928f) {
+            return component / 12.92f;
         } else {
-            return Math.pow((component + 0.055) / 1.055, 2.4);
+            return (float) Math.pow((component + 0.055f) / 1.055f, 2.4);
         }
     }
 
     /**
-     * 计算两个 sRGB 颜色之间的 WCAG 对比度。
-     * @param rgb1 第一个颜色 [r, g, b]，各分量 0..1
-     * @param rgb2 第二个颜色 [r, g, b]
-     * @return 对比度值（通常 >= 1）
+     * 计算两个 sRGB 颜色之间的 WCAG 对比度（float 版本）。
      */
-    public static double contrastRatio(double[] rgb1, double[] rgb2) {
-        double l1 = relativeLuminance(rgb1);
-        double l2 = relativeLuminance(rgb2);
-        double lighter = Math.max(l1, l2);
-        double darker = Math.min(l1, l2);
-        return (lighter + 0.05) / (darker + 0.05);
+    public static float contrastRatio(float[] rgb1, float[] rgb2) {
+        float l1 = relativeLuminance(rgb1);
+        float l2 = relativeLuminance(rgb2);
+        float lighter = (l1 > l2) ? l1 : l2;
+        float darker = (l1 < l2) ? l1 : l2;
+        return (lighter + 0.05f) / (darker + 0.05f);
     }
 }

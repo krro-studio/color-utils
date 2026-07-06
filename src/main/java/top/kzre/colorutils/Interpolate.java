@@ -4,23 +4,21 @@ import top.kzre.colorutils.color.HSL;
 import top.kzre.colorutils.color.RGB;
 
 /**
- * 颜色插值算法。
+ * 颜色插值算法（float 精度）。
  */
 public final class Interpolate {
 
-    private Interpolate() {
-        // 工具类
-    }
+    private Interpolate() {}
 
     /**
-     * 线性插值两个颜色（在 RGB 空间）。
+     * 在 RGB 空间线性插值两个颜色。
      *
      * @param c1 起始颜色 [r, g, b]
      * @param c2 结束颜色 [r, g, b]
-     * @param t  插值因子，0 = c1, 1 = c2
+     * @param t  插值因子，0.0f = c1, 1.0f = c2
      * @return 插值结果 [r, g, b]
      */
-    public static double[] lerp(double[] c1, double[] c2, double t) {
+    public static float[] lerp(float[] c1, float[] c2, float t) {
         return RGB.mix(c1, c2, t);
     }
 
@@ -29,13 +27,13 @@ public final class Interpolate {
      *
      * @param c1 起始颜色 [r, g, b]
      * @param c2 结束颜色 [r, g, b]
-     * @param t  插值因子，0 = c1, 1 = c2
+     * @param t  插值因子，0.0f = c1, 1.0f = c2
      * @return 插值结果 [r, g, b]
      */
-    public static double[] lerpHsl(double[] c1, double[] c2, double t) {
-        double[] hsl1 = HSL.fromRgb(c1);
-        double[] hsl2 = HSL.fromRgb(c2);
-        double[] blended = HSL.mix(hsl1, hsl2, t);
+    public static float[] lerpHsl(float[] c1, float[] c2, float t) {
+        float[] hsl1 = HSL.fromRgb(c1);
+        float[] hsl2 = HSL.fromRgb(c2);
+        float[] blended = HSL.mix(hsl1, hsl2, t);
         return HSL.toRgb(blended);
     }
 
@@ -45,14 +43,14 @@ public final class Interpolate {
      * @param c1 起始颜色 [r, g, b]
      * @param c2 结束颜色 [r, g, b]
      * @param n  颜色数量，至少为 2
-     * @return n 个颜色的数组，每个为 [r, g, b]
+     * @return n 个颜色的数组，每个为 float[3]
      */
-    public static double[][] gradient(double[] c1, double[] c2, int n) {
+    public static float[][] gradient(float[] c1, float[] c2, int n) {
         if (n < 2) {
-            return new double[][]{c1, c2};
+            return new float[][]{c1, c2};
         }
-        double step = 1.0 / (n - 1);
-        double[][] colors = new double[n][];
+        float step = 1.0f / (n - 1);
+        float[][] colors = new float[n][];
         for (int i = 0; i < n; i++) {
             colors[i] = lerp(c1, c2, i * step);
         }

@@ -1,18 +1,17 @@
 package top.kzre.colorutils.blend;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 混合模式调度工具，支持纯 RGB 和带 alpha 的混合。
+ * 精度 float，无高阶函数，直接调用 BlendModes 静态方法。
  */
 public final class Blends {
 
     private Blends() {}
 
-    // ── 模式名称常量 ──────────────────────────────────────
+    // ── 模式名称常量（保持不变）───────────────────────────
     public static final String NORMAL = "normal";
     public static final String DISSOLVE = "dissolve";
     public static final String MULTIPLY = "multiply";
@@ -35,93 +34,99 @@ public final class Blends {
     public static final String LINEAR_BURN = "linear-burn";
     public static final String LINEAR_DODGE = "linear-dodge";
 
-    @FunctionalInterface
-    private interface BlendOperation {
-        double[] apply(double[] b, double[] s);
-    }
-
-    private static final Map<String, BlendOperation> BLEND_MAP = new HashMap<>();
-    static {
-        // 溶解模式不在此注册，它需要 alpha，由带alpha的接口单独处理
-        BLEND_MAP.put(NORMAL,       BlendModes::normal);
-        BLEND_MAP.put(MULTIPLY,     BlendModes::multiply);
-        BLEND_MAP.put(SCREEN,       BlendModes::screen);
-        BLEND_MAP.put(OVERLAY,      BlendModes::overlay);
-        BLEND_MAP.put(HARD_LIGHT,   BlendModes::hardLight);
-        BLEND_MAP.put(SOFT_LIGHT,   BlendModes::softLight);
-        BLEND_MAP.put(DARKEN,       BlendModes::darken);
-        BLEND_MAP.put(LIGHTEN,      BlendModes::lighten);
-        BLEND_MAP.put(DIFFERENCE,   BlendModes::difference);
-        BLEND_MAP.put(EXCLUSION,    BlendModes::exclusion);
-        BLEND_MAP.put(COLOR_DODGE,  BlendModes::colorDodge);
-        BLEND_MAP.put(COLOR_BURN,   BlendModes::colorBurn);
-        BLEND_MAP.put(LINEAR_LIGHT, BlendModes::linearLight);
-        BLEND_MAP.put(VIVID_LIGHT,  BlendModes::vividLight);
-        BLEND_MAP.put(PIN_LIGHT,    BlendModes::pinLight);
-        BLEND_MAP.put(HARD_MIX,     BlendModes::hardMix);
-        BLEND_MAP.put(SUBTRACT,     BlendModes::subtract);
-        BLEND_MAP.put(DIVIDE,       BlendModes::divide);
-        BLEND_MAP.put(LINEAR_BURN,  BlendModes::linearBurn);
-        BLEND_MAP.put(LINEAR_DODGE, BlendModes::linearDodge);
-    }
-
     /**
-     * 纯 RGB 混合（无 alpha）。dissolve 模式会抛出异常。
-     *
-     * @param mode     模式名称，见本类常量
-     * @param backdrop 背景色 [r, g, b]
-     * @param source   源颜色 [r, g, b]
-     * @return 混合结果 [r, g, b]
+     * 纯 RGB 混合（无 alpha），float 版本。dissolve 模式会抛异常。
      */
-    public static double[] blend(String mode, double[] backdrop, double[] source) {
+    public static float[] blend(String mode, float[] backdrop, float[] source) {
         if (DISSOLVE.equals(mode)) {
             throw new IllegalArgumentException(
                     "Dissolve mode requires alpha; use blendWithAlpha");
         }
-        BlendOperation op = BLEND_MAP.get(mode);
-        if (op == null) {
-            throw new IllegalArgumentException("Unknown blend mode: " + mode);
+        // 直接根据模式名称调用 BlendModes 的静态方法
+        switch (mode) {
+            case NORMAL:       return BlendModes.normal(backdrop, source);
+            case MULTIPLY:     return BlendModes.multiply(backdrop, source);
+            case SCREEN:       return BlendModes.screen(backdrop, source);
+            case OVERLAY:      return BlendModes.overlay(backdrop, source);
+            case HARD_LIGHT:   return BlendModes.hardLight(backdrop, source);
+            case SOFT_LIGHT:   return BlendModes.softLight(backdrop, source);
+            case DARKEN:       return BlendModes.darken(backdrop, source);
+            case LIGHTEN:      return BlendModes.lighten(backdrop, source);
+            case DIFFERENCE:   return BlendModes.difference(backdrop, source);
+            case EXCLUSION:    return BlendModes.exclusion(backdrop, source);
+            case COLOR_DODGE:  return BlendModes.colorDodge(backdrop, source);
+            case COLOR_BURN:   return BlendModes.colorBurn(backdrop, source);
+            case LINEAR_LIGHT: return BlendModes.linearLight(backdrop, source);
+            case VIVID_LIGHT:  return BlendModes.vividLight(backdrop, source);
+            case PIN_LIGHT:    return BlendModes.pinLight(backdrop, source);
+            case HARD_MIX:     return BlendModes.hardMix(backdrop, source);
+            case SUBTRACT:     return BlendModes.subtract(backdrop, source);
+            case DIVIDE:       return BlendModes.divide(backdrop, source);
+            case LINEAR_BURN:  return BlendModes.linearBurn(backdrop, source);
+            case LINEAR_DODGE: return BlendModes.linearDodge(backdrop, source);
+            default:
+                throw new IllegalArgumentException("Unknown blend mode: " + mode);
         }
-        return op.apply(backdrop, source);
     }
 
     /**
-     * 带 alpha 的混合，使用默认随机源（ThreadLocalRandom）。
-     *
-     * @param mode         模式名称
-     * @param backdropRGBA 背景色 [r, g, b, a]
-     * @param sourceRGBA   源颜色 [r, g, b, a]
-     * @return 混合结果 [r, g, b, a]
+     * 带 alpha 的混合，默认随机源。
      */
-    public static double[] blendWithAlpha(String mode, double[] backdropRGBA, double[] sourceRGBA) {
+    public static float[] blendWithAlpha(String mode, float[] backdropRGBA, float[] sourceRGBA) {
         return blendWithAlpha(mode, backdropRGBA, sourceRGBA, ThreadLocalRandom.current());
     }
 
     /**
      * 带 alpha 的混合，可指定随机源（用于溶解模式的可重现性）。
      */
-    public static double[] blendWithAlpha(String mode, double[] backdropRGBA,
-                                          double[] sourceRGBA, Random rng) {
+    public static float[] blendWithAlpha(String mode, float[] backdropRGBA,
+                                         float[] sourceRGBA, Random rng) {
         if (!DISSOLVE.equals(mode)) {
-            // 提取 RGB 分量进行混合
-            double[] blendedRgb = blend(mode,
-                    new double[]{backdropRGBA[0], backdropRGBA[1], backdropRGBA[2]},
-                    new double[]{sourceRGBA[0], sourceRGBA[1], sourceRGBA[2]});
-            double[] blendedRgba = {
+            // 提取 RGB 分量，调用无 alpha 混合
+            float[] bgr = {backdropRGBA[0], backdropRGBA[1], backdropRGBA[2]};
+            float[] src = {sourceRGBA[0], sourceRGBA[1], sourceRGBA[2]};
+            float[] blendedRgb = blend(mode, bgr, src);
+            // 带源透明度的结果
+            float[] blendedRgba = {
                     blendedRgb[0], blendedRgb[1], blendedRgb[2], sourceRGBA[3]
             };
-            return PorterDuff.over(backdropRGBA, blendedRgba);
+            // Porter-Duff over
+            return porterDuffOver(backdropRGBA, blendedRgba);
         } else {
             // 溶解模式
-            double opacity = sourceRGBA[3];
-            boolean pickSource = rng.nextDouble() < opacity;
-            double[] blendedRgb = pickSource
-                    ? new double[]{sourceRGBA[0], sourceRGBA[1], sourceRGBA[2]}
-                    : new double[]{backdropRGBA[0], backdropRGBA[1], backdropRGBA[2]};
-            double[] blendedRgba = {
+            float opacity = sourceRGBA[3];
+            boolean pickSource = rng.nextFloat() < opacity;
+            float[] blendedRgb;
+            if (pickSource) {
+                blendedRgb = new float[]{sourceRGBA[0], sourceRGBA[1], sourceRGBA[2]};
+            } else {
+                blendedRgb = new float[]{backdropRGBA[0], backdropRGBA[1], backdropRGBA[2]};
+            }
+            float[] blendedRgba = {
                     blendedRgb[0], blendedRgb[1], blendedRgb[2], opacity
             };
-            return PorterDuff.over(backdropRGBA, blendedRgba);
+            return porterDuffOver(backdropRGBA, blendedRgba);
         }
+    }
+
+    /**
+     * 内联 Porter-Duff over 运算：将源混合到背景上。
+     * Cs, Cd 均为预乘 alpha 或不预乘？这里假设输入未预乘，标准公式：
+     *   Co = Cs * as + Cd * ad * (1 - as) / ao
+     *   ao = as + ad * (1 - as)
+     * 若 ao == 0，结果为全 0。
+     */
+    private static float[] porterDuffOver(float[] bg, float[] fg) {
+        float ad = bg[3];
+        float as = fg[3];
+        float ao = as + ad * (1.0f - as);
+        if (ao == 0.0f) {
+            return new float[]{0.0f, 0.0f, 0.0f, 0.0f};
+        }
+        float invAo = 1.0f / ao;
+        float r = (fg[0] * as + bg[0] * ad * (1.0f - as)) * invAo;
+        float g = (fg[1] * as + bg[1] * ad * (1.0f - as)) * invAo;
+        float b = (fg[2] * as + bg[2] * ad * (1.0f - as)) * invAo;
+        return new float[]{r, g, b, ao};
     }
 }

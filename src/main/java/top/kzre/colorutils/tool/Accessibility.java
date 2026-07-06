@@ -4,60 +4,53 @@ import top.kzre.colorutils.Distance;
 import top.kzre.colorutils.MathUtils;
 
 /**
- * 色盲模拟与 WCAG 可访问性评估。
+ * 色盲模拟与 WCAG 可访问性评估（float 精度）。
  */
 public final class Accessibility {
 
     private Accessibility() {}
 
     // ══════════════════════════════════════════════════════
-    // 色盲模拟矩阵（基于 LMS 空间）
+    // 色盲模拟矩阵（基于 LMS 空间，float 精度）
     // ══════════════════════════════════════════════════════
-    private static final double[][] PROTANOPIA_MATRIX = {
-            {0.56667, 0.43333, 0.0},
-            {0.55833, 0.44167, 0.0},
-            {0.0,     0.0,     1.0}
+    private static final float[][] PROTANOPIA_MATRIX = {
+            {0.56667f, 0.43333f, 0.0f},
+            {0.55833f, 0.44167f, 0.0f},
+            {0.0f,     0.0f,     1.0f}
     };
 
-    private static final double[][] DEUTERANOPIA_MATRIX = {
-            {0.625,   0.375,   0.0},
-            {0.7,     0.3,     0.0},
-            {0.0,     0.0,     1.0}
+    private static final float[][] DEUTERANOPIA_MATRIX = {
+            {0.625f,   0.375f,   0.0f},
+            {0.7f,     0.3f,     0.0f},
+            {0.0f,     0.0f,     1.0f}
     };
 
-    private static final double[][] TRITANOPIA_MATRIX = {
-            {0.95,    0.05,    0.0},
-            {0.0,     0.43333, 0.56667},
-            {0.0,     0.475,   0.525}
+    private static final float[][] TRITANOPIA_MATRIX = {
+            {0.95f,    0.05f,    0.0f},
+            {0.0f,     0.43333f, 0.56667f},
+            {0.0f,     0.475f,   0.525f}
     };
 
     // ── 通用模拟 ────────────────────────────────────────
-    private static double[] simulate(double[][] matrix, double[] rgb) {
+    private static float[] simulate(float[][] matrix, float[] rgb) {
         return MathUtils.matrixMultiply(matrix, rgb);
     }
 
     // ── 公开模拟函数 ────────────────────────────────────
 
-    /** 模拟红绿色盲（红色盲）。 */
-    public static double[] simulateProtanopia(double[] rgb) {
+    public static float[] simulateProtanopia(float[] rgb) {
         return simulate(PROTANOPIA_MATRIX, rgb);
     }
 
-    /** 模拟红绿色盲（绿色盲）。 */
-    public static double[] simulateDeuteranopia(double[] rgb) {
+    public static float[] simulateDeuteranopia(float[] rgb) {
         return simulate(DEUTERANOPIA_MATRIX, rgb);
     }
 
-    /** 模拟蓝黄色盲。 */
-    public static double[] simulateTritanopia(double[] rgb) {
+    public static float[] simulateTritanopia(float[] rgb) {
         return simulate(TRITANOPIA_MATRIX, rgb);
     }
 
-    /**
-     * 根据类型返回模拟后的颜色。
-     * @param type 类型： "protanopia", "deuteranopia", "tritanopia"
-     */
-    public static double[] simulateColorBlindness(double[] rgb, String type) {
+    public static float[] simulateColorBlindness(float[] rgb, String type) {
         switch (type) {
             case "protanopia":   return simulateProtanopia(rgb);
             case "deuteranopia": return simulateDeuteranopia(rgb);
@@ -68,29 +61,20 @@ public final class Accessibility {
     }
 
     // ══════════════════════════════════════════════════════
-    // WCAG 对比度（委托给 Distance 模块）
+    // WCAG 对比度（委托给 Distance 的 float 版本）
     // ══════════════════════════════════════════════════════
 
-    /** 计算两个 sRGB 颜色之间的 WCAG 对比度。 */
-    public static double contrastRatio(double[] rgb1, double[] rgb2) {
+    public static float contrastRatio(float[] rgb1, float[] rgb2) {
         return Distance.contrastRatio(rgb1, rgb2);
     }
 
-    /**
-     * 检查两个颜色是否满足 WCAG AA 级对比度要求。
-     * @param largeText 若为 true，阈值降为 3.0，否则 4.5
-     */
-    public static boolean meetsWcagAA(double[] rgb1, double[] rgb2, boolean largeText) {
-        double cr = contrastRatio(rgb1, rgb2);
-        return largeText ? cr >= 3.0 : cr >= 4.5;
+    public static boolean meetsWcagAA(float[] rgb1, float[] rgb2, boolean largeText) {
+        float cr = contrastRatio(rgb1, rgb2);
+        return largeText ? cr >= 3.0f : cr >= 4.5f;
     }
 
-    /**
-     * 检查两个颜色是否满足 WCAG AAA 级对比度要求。
-     * @param largeText 若为 true，阈值降为 4.5，否则 7.0
-     */
-    public static boolean meetsWcagAAA(double[] rgb1, double[] rgb2, boolean largeText) {
-        double cr = contrastRatio(rgb1, rgb2);
-        return largeText ? cr >= 4.5 : cr >= 7.0;
+    public static boolean meetsWcagAAA(float[] rgb1, float[] rgb2, boolean largeText) {
+        float cr = contrastRatio(rgb1, rgb2);
+        return largeText ? cr >= 4.5f : cr >= 7.0f;
     }
 }

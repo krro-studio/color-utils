@@ -1,147 +1,230 @@
 package top.kzre.colorutils.blend;
 
-import top.kzre.colorutils.MathUtils;
-
 /**
- * 各混合模式的纯函数实现，操作 double[3] 无 alpha。
+ * 各混合模式的纯函数实现，操作 float[3] 无 alpha。
  * 所有方法均为静态，返回新数组。
+ * 精度 float，无高阶函数，循环展开以提升性能。
  */
 public final class BlendModes {
 
     private BlendModes() {}
 
-    // ── 逐通道工具 ──────────────────────────────────────────
-    @FunctionalInterface
-    private interface ChannelBinaryOp {
-        double apply(double b, double s);
+    // 内联 clamp01
+    private static float clamp01(float v) {
+        if (v < 0.0f) return 0.0f;
+        if (v > 1.0f) return 1.0f;
+        return v;
     }
 
-    private static double[] channelOp(ChannelBinaryOp op, double[] b, double[] s) {
-        return new double[]{ op.apply(b[0], s[0]), op.apply(b[1], s[1]), op.apply(b[2], s[2]) };
+    // ── 基本模式 ───────────────────────────────────────────
+    public static float[] normal(float[] backdrop, float[] source) {
+        return new float[]{ source[0], source[1], source[2] };
     }
 
-    private static double[] channelOpClamped(ChannelBinaryOp op, double[] b, double[] s) {
-        double[] res = new double[3];
+    public static float[] multiply(float[] b, float[] s) {
+        float[] res = new float[3];
         for (int i = 0; i < 3; i++) {
-            res[i] = MathUtils.clamp01(op.apply(b[i], s[i]));
+            res[i] = b[i] * s[i];
         }
         return res;
     }
 
-    // ── 基本模式 ───────────────────────────────────────────
-    public static double[] normal(double[] backdrop, double[] source) {
-        return new double[]{ source[0], source[1], source[2] };
+    public static float[] screen(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            res[i] = 1.0f - (1.0f - b[i]) * (1.0f - s[i]);
+        }
+        return res;
     }
 
-    public static double[] multiply(double[] b, double[] s) {
-        return channelOp((bVal, sVal) -> bVal * sVal, b, s);
+    public static float[] darken(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            res[i] = b[i] < s[i] ? b[i] : s[i];
+        }
+        return res;
     }
 
-    public static double[] screen(double[] b, double[] s) {
-        return channelOp((bVal, sVal) -> 1.0 - (1.0 - bVal) * (1.0 - sVal), b, s);
+    public static float[] lighten(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            res[i] = b[i] > s[i] ? b[i] : s[i];
+        }
+        return res;
     }
 
-    public static double[] darken(double[] b, double[] s) {
-        return channelOp(Math::min, b, s);
+    public static float[] difference(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            res[i] = Math.abs(b[i] - s[i]);
+        }
+        return res;
     }
 
-    public static double[] lighten(double[] b, double[] s) {
-        return channelOp(Math::max, b, s);
-    }
-
-    public static double[] difference(double[] b, double[] s) {
-        return channelOp((bVal, sVal) -> Math.abs(bVal - sVal), b, s);
-    }
-
-    public static double[] exclusion(double[] b, double[] s) {
-        return channelOp((bVal, sVal) -> bVal + sVal - 2.0 * bVal * sVal, b, s);
+    public static float[] exclusion(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            res[i] = b[i] + s[i] - 2.0f * b[i] * s[i];
+        }
+        return res;
     }
 
     // ── 叠加组 ─────────────────────────────────────────────
-    public static double[] overlay(double[] b, double[] s) {
-        double[] res = new double[3];
+    public static float[] overlay(float[] b, float[] s) {
+        float[] res = new float[3];
         for (int i = 0; i < 3; i++) {
-            double bv = b[i], sv = s[i];
-            if (bv <= 0.5) {
-                res[i] = 2.0 * bv * sv;
+            float bv = b[i], sv = s[i];
+            if (bv <= 0.5f) {
+                res[i] = 2.0f * bv * sv;
             } else {
-                res[i] = 1.0 - 2.0 * (1.0 - bv) * (1.0 - sv);
+                res[i] = 1.0f - 2.0f * (1.0f - bv) * (1.0f - sv);
             }
         }
         return res;
     }
 
-    public static double[] hardLight(double[] b, double[] s) {
-        return overlay(s, b);
+    public static float[] hardLight(float[] b, float[] s) {
+        return overlay(s, b); // 参数交换
     }
 
-    public static double[] softLight(double[] b, double[] s) {
-        double[] res = new double[3];
+    public static float[] softLight(float[] b, float[] s) {
+        float[] res = new float[3];
         for (int i = 0; i < 3; i++) {
-            double bv = b[i], sv = s[i];
-            if (sv <= 0.5) {
-                res[i] = bv - bv * (1.0 - 2.0 * sv) * (1.0 - bv);
+            float bv = b[i], sv = s[i];
+            if (sv <= 0.5f) {
+                res[i] = bv - bv * (1.0f - 2.0f * sv) * (1.0f - bv);
             } else {
-                double d = (bv <= 0.25)
-                        ? ((16.0 * bv - 4.0) / (4.0 - bv))
-                        : Math.sqrt(bv);
-                res[i] = bv + (d - bv) * (2.0 * sv - 1.0);
+                float d;
+                if (bv <= 0.25f) {
+                    d = (16.0f * bv - 4.0f) / (4.0f - bv);
+                } else {
+                    d = (float) Math.sqrt(bv);
+                }
+                res[i] = bv + (d - bv) * (2.0f * sv - 1.0f);
             }
         }
         return res;
     }
 
     // ── 减淡/加深组 ─────────────────────────────────────────
-    public static double[] colorDodge(double[] b, double[] s) {
-        return channelOpClamped((bVal, sVal) -> sVal >= 1.0 ? 1.0 : bVal / (1.0 - sVal), b, s);
-    }
-
-    public static double[] colorBurn(double[] b, double[] s) {
-        return channelOpClamped((bVal, sVal) -> sVal <= 0.0 ? bVal : 1.0 - (1.0 - bVal) / sVal, b, s);
-    }
-
-    public static double[] linearLight(double[] b, double[] s) {
-        return channelOpClamped((bVal, sVal) ->
-                sVal <= 0.5 ? bVal + 2.0 * sVal - 1.0 : bVal + 2.0 * (sVal - 0.5), b, s);
-    }
-
-    public static double[] vividLight(double[] b, double[] s) {
-        return channelOpClamped((bVal, sVal) -> {
-            if (sVal <= 0.5) {
-                double s2 = 2.0 * sVal;
-                if (s2 <= 0.0) return bVal;
-                return 1.0 - (1.0 - bVal) / s2;
+    public static float[] colorDodge(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            if (s[i] >= 1.0f) {
+                res[i] = 1.0f;
             } else {
-                double s2 = 2.0 * (sVal - 0.5);
-                if (s2 >= 1.0) return 1.0;
-                return bVal / (1.0 - s2);
+                res[i] = clamp01(b[i] / (1.0f - s[i]));
             }
-        }, b, s);
+        }
+        return res;
     }
 
-    public static double[] pinLight(double[] b, double[] s) {
-        return channelOp((bVal, sVal) ->
-                sVal <= 0.5 ? Math.min(bVal, 2.0 * sVal) : Math.max(bVal, 2.0 * (sVal - 0.5)), b, s);
+    public static float[] colorBurn(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            if (s[i] <= 0.0f) {
+                res[i] = b[i];
+            } else {
+                res[i] = clamp01(1.0f - (1.0f - b[i]) / s[i]);
+            }
+        }
+        return res;
     }
 
-    public static double[] hardMix(double[] b, double[] s) {
-        return channelOp((bVal, sVal) -> (bVal + sVal <= 1.0) ? 0.0 : 1.0, b, s);
+    public static float[] linearLight(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            float val;
+            if (s[i] <= 0.5f) {
+                val = b[i] + 2.0f * s[i] - 1.0f;
+            } else {
+                val = b[i] + 2.0f * (s[i] - 0.5f);
+            }
+            res[i] = clamp01(val);
+        }
+        return res;
+    }
+
+    public static float[] vividLight(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            float val;
+            if (s[i] <= 0.5f) {
+                float s2 = 2.0f * s[i];
+                if (s2 <= 0.0f) {
+                    val = b[i];
+                } else {
+                    val = 1.0f - (1.0f - b[i]) / s2;
+                }
+            } else {
+                float s2 = 2.0f * (s[i] - 0.5f);
+                if (s2 >= 1.0f) {
+                    val = 1.0f;
+                } else {
+                    val = b[i] / (1.0f - s2);
+                }
+            }
+            res[i] = clamp01(val);
+        }
+        return res;
+    }
+
+    public static float[] pinLight(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            if (s[i] <= 0.5f) {
+                float val = 2.0f * s[i];
+                res[i] = b[i] < val ? b[i] : val;
+            } else {
+                float val = 2.0f * (s[i] - 0.5f);
+                res[i] = b[i] > val ? b[i] : val;
+            }
+        }
+        return res;
+    }
+
+    public static float[] hardMix(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            res[i] = (b[i] + s[i] <= 1.0f) ? 0.0f : 1.0f;
+        }
+        return res;
     }
 
     // ── 运算组 ─────────────────────────────────────────────
-    public static double[] subtract(double[] b, double[] s) {
-        return channelOpClamped((bVal, sVal) -> bVal - sVal, b, s);
+    public static float[] subtract(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            res[i] = clamp01(b[i] - s[i]);
+        }
+        return res;
     }
 
-    public static double[] divide(double[] b, double[] s) {
-        return channelOpClamped((bVal, sVal) -> sVal == 0.0 ? 1.0 : bVal / sVal, b, s);
+    public static float[] divide(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            if (s[i] == 0.0f) {
+                res[i] = 1.0f;
+            } else {
+                res[i] = clamp01(b[i] / s[i]);
+            }
+        }
+        return res;
     }
 
-    public static double[] linearBurn(double[] b, double[] s) {
-        return channelOpClamped((bVal, sVal) -> bVal + sVal - 1.0, b, s);
+    public static float[] linearBurn(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            res[i] = clamp01(b[i] + s[i] - 1.0f);
+        }
+        return res;
     }
 
-    public static double[] linearDodge(double[] b, double[] s) {
-        return channelOpClamped(Double::sum, b, s);
+    public static float[] linearDodge(float[] b, float[] s) {
+        float[] res = new float[3];
+        for (int i = 0; i < 3; i++) {
+            res[i] = clamp01(b[i] + s[i]);
+        }
+        return res;
     }
 }

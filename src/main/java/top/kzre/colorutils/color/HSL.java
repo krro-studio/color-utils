@@ -5,85 +5,76 @@ import top.kzre.colorutils.MathUtils;
 public final class HSL {
     private HSL() {}
 
-    public static double[] hsl(double h, double s, double l) {
-        return new double[]{h, s, l};
+    public static float[] hsl(float h, float s, float l) {
+        return new float[]{h, s, l};
     }
 
-    public static double hue(double[] hsl)        { return hsl[0]; }
-    public static double saturation(double[] hsl) { return hsl[1]; }
-    public static double lightness(double[] hsl)  { return hsl[2]; }
+    public static float hue(float[] hsl)        { return hsl[0]; }
+    public static float saturation(float[] hsl) { return hsl[1]; }
+    public static float lightness(float[] hsl)  { return hsl[2]; }
 
-    /**
-     * RGB -> HSL，输入 double[3] 分量 0..1，输出 H(0..360) S(0..1) L(0..1)
-     */
-    public static double[] fromRgb(double[] rgb) {
-        double r = rgb[0], g = rgb[1], b = rgb[2];
-        double max = Math.max(r, Math.max(g, b));
-        double min = Math.min(r, Math.min(g, b));
-        double l = (max + min) / 2.0;
+    public static float[] fromRgb(float[] rgb) {
+        float r = rgb[0], g = rgb[1], b = rgb[2];
+        float max = (r > g) ? ((r > b) ? r : b) : ((g > b) ? g : b);
+        float min = (r < g) ? ((r < b) ? r : b) : ((g < b) ? g : b);
+        float l = (max + min) / 2.0f;
 
         if (max == min) {
-            return new double[]{0.0, 0.0, l};
+            return new float[]{0.0f, 0.0f, l};
         }
 
-        double d = max - min;
-        double s = l > 0.5 ? d / (2.0 - max - min) : d / (max + min);
-        double h;
+        float d = max - min;
+        float s = l > 0.5f ? d / (2.0f - max - min) : d / (max + min);
+        float h;
         if (max == r) {
-            h = (g - b) / d + (g < b ? 6.0 : 0.0);
+            h = (g - b) / d + (g < b ? 6.0f : 0.0f);
         } else if (max == g) {
-            h = (b - r) / d + 2.0;
+            h = (b - r) / d + 2.0f;
         } else {
-            h = (r - g) / d + 4.0;
+            h = (r - g) / d + 4.0f;
         }
-        h *= 60.0;
-        return new double[]{h, s, l};
+        h *= 60.0f;
+        return new float[]{h, s, l};
     }
 
-    /**
-     * HSL -> RGB，输入 H(0..360) S(0..1) L(0..1)，输出 RGB 0..1
-     */
-    public static double[] toRgb(double[] hsl) {
-        double h = hsl[0], s = hsl[1], l = hsl[2];
-        if (s == 0.0) {
-            return new double[]{l, l, l};
+    public static float[] toRgb(float[] hsl) {
+        float h = hsl[0], s = hsl[1], l = hsl[2];
+        if (s == 0.0f) {
+            return new float[]{l, l, l};
         }
 
-        double q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;
-        double p = 2.0 * l - q;
-        double hk = h / 360.0;
+        float q = l < 0.5f ? l * (1.0f + s) : l + s - l * s;
+        float p = 2.0f * l - q;
+        float hk = h / 360.0f;
 
-        double tR = (hk + 1.0/3.0) % 1.0;
-        double tG = hk % 1.0;
-        double tB = ((hk - 1.0/3.0) % 1.0 + 1.0) % 1.0; // 保证正数
+        float tR = (hk + 1.0f/3.0f) % 1.0f;
+        float tG = hk % 1.0f;
+        float tB = ((hk - 1.0f/3.0f) % 1.0f + 1.0f) % 1.0f;
 
-        return new double[]{
+        return new float[]{
                 hueToRgb(p, q, tR),
                 hueToRgb(p, q, tG),
                 hueToRgb(p, q, tB)
         };
     }
 
-    private static double hueToRgb(double p, double q, double t) {
-        if (t < 1.0/6.0) return p + (q - p) * 6.0 * t;
-        if (t < 0.5)     return q;
-        if (t < 2.0/3.0) return p + (q - p) * (2.0/3.0 - t) * 6.0;
+    private static float hueToRgb(float p, float q, float t) {
+        if (t < 1.0f/6.0f) return p + (q - p) * 6.0f * t;
+        if (t < 0.5f)      return q;
+        if (t < 2.0f/3.0f) return p + (q - p) * (2.0f/3.0f - t) * 6.0f;
         return p;
     }
 
-    /**
-     * HSL 空间混合（色相走短路径）
-     */
-    public static double[] mix(double[] c1, double[] c2, double t) {
-        double h1 = c1[0], h2 = c2[0];
-        double dh = h2 - h1;
-        if (Math.abs(dh) > 180.0) {
-            dh -= Math.signum(dh) * 360.0;
+    public static float[] mix(float[] c1, float[] c2, float t) {
+        float h1 = c1[0], h2 = c2[0];
+        float dh = h2 - h1;
+        if (Math.abs(dh) > 180.0f) {
+            dh -= Math.signum(dh) * 360.0f;
         }
-        double h = h1 + t * dh;
-        h = (h + 360.0) % 360.0;
-        double s = MathUtils.lerp(c1[1], c2[1], t);
-        double l = MathUtils.lerp(c1[2], c2[2], t);
-        return new double[]{h, s, l};
+        float h = h1 + t * dh;
+        h = (h + 360.0f) % 360.0f;
+        float s = MathUtils.lerp(c1[1], c2[1], t);      // 假设 MathUtils 有 float lerp
+        float l = MathUtils.lerp(c1[2], c2[2], t);
+        return new float[]{h, s, l};
     }
 }

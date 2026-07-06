@@ -1,9 +1,8 @@
 package top.kzre.colorutils;
 
-
-
 /**
  * HDR 传输函数：PQ (ST 2084)、HLG (BT.2100) 以及 Reinhard/ACES 色调映射。
+ * 精度保持 double，内部自行实现 clamp01。
  */
 public final class HDR {
 
@@ -23,11 +22,14 @@ public final class HDR {
     private static final double HLG_B = 0.28466892;
     private static final double HLG_C = 0.55991073;
 
-    // ── PQ ────────────────────────────────────────────────────
+    // ── 内联 clamp01 (double) ────────────────────────────────
+    private static double clamp01(double x) {
+        if (x < 0.0) return 0.0;
+        if (x > 1.0) return 1.0;
+        return x;
+    }
 
-    /**
-     * 将线性场景光 Y (0..1 可超出) 转换为 PQ 编码值 (0..1)。
-     */
+    // ── PQ ────────────────────────────────────────────────────
     public static double linearToPq(double y) {
         double Y = Math.max(0.0, y);
         double yPow = Math.pow(Y, PQ_M1);
@@ -36,9 +38,6 @@ public final class HDR {
         return Math.pow(numerator / denominator, PQ_M2);
     }
 
-    /**
-     * 将 PQ 编码值 N (0..1) 解码为线性场景光 Y。
-     */
     public static double pqToLinear(double n) {
         double N = Math.max(0.0, n);
         double nPow = Math.pow(N, 1.0 / PQ_M2);
@@ -48,10 +47,6 @@ public final class HDR {
     }
 
     // ── HLG ────────────────────────────────────────────────────
-
-    /**
-     * 将线性场景光 L (0..1) 转换为 HLG 编码值 V。
-     */
     public static double linearToHlg(double l) {
         double L = Math.max(0.0, l);
         if (L <= 1.0 / 12.0) {
@@ -61,9 +56,6 @@ public final class HDR {
         }
     }
 
-    /**
-     * 将 HLG 编码值 V (0..1) 解码为线性场景光 L。
-     */
     public static double hlgToLinear(double v) {
         double V = Math.max(0.0, v);
         if (V <= 0.5) {
@@ -74,10 +66,6 @@ public final class HDR {
     }
 
     // ── 色调映射 ───────────────────────────────────────────────
-
-    /**
-     * Reinhard 色调映射：HDR -> SDR。
-     */
     public static double[] reinhard(double[] rgb) {
         double[] result = new double[3];
         for (int i = 0; i < 3; i++) {
@@ -86,16 +74,13 @@ public final class HDR {
         return result;
     }
 
-    /**
-     * ACES 电影色调映射（近似拟合公式）。
-     */
     public static double[] aces(double[] rgb) {
         double[] result = new double[3];
         for (int i = 0; i < 3; i++) {
             double x = Math.max(0.0, rgb[i]);
             double numerator = x * (2.51 * x + 0.03);
             double denominator = x * (2.43 * x + 0.59) + 0.14;
-            result[i] = MathUtils.clamp01(numerator / denominator);
+            result[i] = clamp01(numerator / denominator);   // 使用内联的 clamp01
         }
         return result;
     }

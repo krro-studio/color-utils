@@ -3,35 +3,35 @@ package top.kzre.colorutils.color;
 public final class OKLCh {
     private OKLCh() {}
 
-    public static double[] oklch(double L, double C, double h) {
-        return new double[]{L, C, h};
+    public static float[] oklch(float L, float C, float h) {
+        return new float[]{L, C, h};
     }
 
-    public static double[] fromOklab(double[] oklab) {
-        double L = oklab[0], a = oklab[1], b = oklab[2];
-        double C = Math.sqrt(a*a + b*b);
-        double h;
-        if (C < 1e-10) {
-            h = 0.0;
+    public static float[] fromOklab(float[] oklab) {
+        float L = oklab[0], a = oklab[1], b = oklab[2];
+        float C = (float) Math.sqrt(a*a + b*b);
+        float h;
+        if (C < 1e-10f) {
+            h = 0.0f;
         } else {
-            h = Math.toDegrees(Math.atan2(b, a));
-            h = (h + 360.0) % 360.0;
+            h = (float) Math.toDegrees(Math.atan2(b, a));
+            h = (h + 360.0f) % 360.0f;
         }
-        return new double[]{L, C, h};
+        return new float[]{L, C, h};
     }
 
-    public static double[] toOklab(double[] oklch) {
-        double L = oklch[0], C = oklch[1], hRad = Math.toRadians(oklch[2]);
-        double a = C * Math.cos(hRad);
-        double b = C * Math.sin(hRad);
-        return new double[]{L, a, b};
+    public static float[] toOklab(float[] oklch) {
+        float L = oklch[0], C = oklch[1], hRad = (float) Math.toRadians(oklch[2]);
+        float a = C * (float) Math.cos(hRad);
+        float b = C * (float) Math.sin(hRad);
+        return new float[]{L, a, b};
     }
 
-    public static double[] fromRgb(double[] rgb) {
+    public static float[] fromRgb(float[] rgb) {
         return fromOklab(OKLab.fromRgb(rgb));
     }
 
-    public static double[] toRgb(double[] oklch) {
+    public static float[] toRgb(float[] oklch) {
         return OKLab.toRgb(toOklab(oklch));
     }
 }
