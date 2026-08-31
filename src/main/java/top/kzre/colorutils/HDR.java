@@ -1,5 +1,7 @@
 package top.kzre.colorutils;
 
+import top.kzre.krro.util.math.KMath;
+
 /**
  * HDR 传输函数：PQ (ST 2084)、HLG (BT.2100) 以及 Reinhard/ACES 色调映射。
  * 精度保持 double，内部自行实现 clamp01。
@@ -21,13 +23,6 @@ public final class HDR {
     private static final double HLG_A = 0.17883277;
     private static final double HLG_B = 0.28466892;
     private static final double HLG_C = 0.55991073;
-
-    // ── 内联 clamp01 (double) ────────────────────────────────
-    private static double clamp01(double x) {
-        if (x < 0.0) return 0.0;
-        if (x > 1.0) return 1.0;
-        return x;
-    }
 
     // ── PQ ────────────────────────────────────────────────────
     public static double linearToPq(double y) {
@@ -80,7 +75,7 @@ public final class HDR {
             double x = Math.max(0.0, rgb[i]);
             double numerator = x * (2.51 * x + 0.03);
             double denominator = x * (2.43 * x + 0.59) + 0.14;
-            result[i] = clamp01(numerator / denominator);   // 使用内联的 clamp01
+            result[i] = KMath.clamp01d(numerator / denominator);   // 使用内联的 clamp01
         }
         return result;
     }

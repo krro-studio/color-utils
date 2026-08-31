@@ -125,9 +125,11 @@ public final class Blends {
         blendWithAlpha(mode, out, outOff, backdropRGBA, 0, sourceRGBA, 0, rng);
     }
 
-    public static void blendWithAlpha(String mode, float[] out, int outOff,
+    public static void blendWithAlpha(String mode,
+                                      float[] out, int outOff,
                                       float[] backdropRGBA, int bOff,
-                                      float[] sourceRGBA, int sOff, Random rng) {
+                                      float[] sourceRGBA, int sOff,
+                                      Random rng) {
         if (!DISSOLVE.equals(mode)) {
             // 提取 RGB 分量，调用无 alpha 混合（写入 out[offset..offset+2]）
             blend(mode,out, outOff,
