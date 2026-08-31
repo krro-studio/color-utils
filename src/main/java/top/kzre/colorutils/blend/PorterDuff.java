@@ -2,7 +2,7 @@ package top.kzre.colorutils.blend;
 
 /**
  * Porter‑Duff 合成操作，所有颜色为 RGBA 数组 [r,g,b,a]，分量 0..1。
- * 精度 float。
+ * 提供四种 API 风格，所有方法均为纯函数，线程安全。
  */
 public final class PorterDuff {
 
@@ -22,109 +22,384 @@ public final class PorterDuff {
     public static final String XOR        = "xor";
     public static final String LIGHTER    = "lighter";
 
-    public static float[] clear(float[] b, float[] s) {
-        return new float[]{ 0.0f, 0.0f, 0.0f, 0.0f };
+    // ── CLEAR ──────────────────────────────────────────
+
+    public static float[] clear(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        clear(out, 0, backdrop, 0, source, 0);
+        return out;
     }
 
-    public static float[] source(float[] b, float[] s) {
-        return new float[]{ s[0], s[1], s[2], s[3] };
+    public static void clear(float[] out, float[] backdrop, float[] source) {
+        clear(out, 0, backdrop, 0, source, 0);
     }
 
-    public static float[] dest(float[] b, float[] s) {
-        return new float[]{ b[0], b[1], b[2], b[3] };
+    public static void clear(float[] out, int outOff, float[] backdrop, float[] source) {
+        clear(out, outOff, backdrop, 0, source, 0);
     }
 
-    public static float[] over(float[] b, float[] s) {
-        float ab = b[3], as = s[3];
+    public static void clear(float[] out, int outOff,
+                             float[] backdrop, int bOff,
+                             float[] source, int sOff) {
+        out[outOff] = out[outOff + 1] = out[outOff + 2] = out[outOff + 3] = 0.0f;
+    }
+
+    // ── SOURCE ──────────────────────────────────────────
+
+    public static float[] source(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        source(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void source(float[] out, float[] backdrop, float[] source) {
+        source(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void source(float[] out, int outOff, float[] backdrop, float[] source) {
+        source(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void source(float[] out, int outOff,
+                              float[] backdrop, int bOff,
+                              float[] source, int sOff) {
+        System.arraycopy(source, sOff, out, outOff, 4);
+    }
+
+    // ── DEST ────────────────────────────────────────────
+
+    public static float[] dest(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        dest(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void dest(float[] out, float[] backdrop, float[] source) {
+        dest(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void dest(float[] out, int outOff, float[] backdrop, float[] source) {
+        dest(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void dest(float[] out, int outOff,
+                            float[] backdrop, int bOff,
+                            float[] source, int sOff) {
+        System.arraycopy(backdrop, bOff, out, outOff, 4);
+    }
+
+    // ── OVER ────────────────────────────────────────────
+
+    public static float[] over(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        over(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void over(float[] out, float[] backdrop, float[] source) {
+        over(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void over(float[] out, int outOff, float[] backdrop, float[] source) {
+        over(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void over(float[] out, int outOff,
+                            float[] backdrop, int bOff,
+                            float[] source, int sOff) {
+        float ab = backdrop[bOff + 3];
+        float as = source[sOff + 3];
         float aOut = as + ab * (1.0f - as);
-        if (aOut == 0.0f) return new float[]{ 0.0f, 0.0f, 0.0f, 0.0f };
+        if (aOut == 0.0f) {
+            out[outOff] = out[outOff + 1] = out[outOff + 2] = out[outOff + 3] = 0.0f;
+            return;
+        }
         float invA = 1.0f / aOut;
-        return new float[]{
-                (s[0] * as + b[0] * ab * (1.0f - as)) * invA,
-                (s[1] * as + b[1] * ab * (1.0f - as)) * invA,
-                (s[2] * as + b[2] * ab * (1.0f - as)) * invA,
-                aOut
-        };
+        out[outOff]     = (source[sOff] * as + backdrop[bOff] * ab * (1.0f - as)) * invA;
+        out[outOff + 1] = (source[sOff + 1] * as + backdrop[bOff + 1] * ab * (1.0f - as)) * invA;
+        out[outOff + 2] = (source[sOff + 2] * as + backdrop[bOff + 2] * ab * (1.0f - as)) * invA;
+        out[outOff + 3] = aOut;
     }
 
-    public static float[] in(float[] b, float[] s) {
-        float aOut = s[3] * b[3];
-        if (aOut == 0.0f) return new float[]{ 0.0f, 0.0f, 0.0f, 0.0f };
-        return new float[]{ s[0], s[1], s[2], aOut };
+    // ── IN ──────────────────────────────────────────────
+
+    public static float[] in(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        in(out, 0, backdrop, 0, source, 0);
+        return out;
     }
 
-    public static float[] out(float[] b, float[] s) {
-        float aOut = s[3] * (1.0f - b[3]);
-        if (aOut == 0.0f) return new float[]{ 0.0f, 0.0f, 0.0f, 0.0f };
-        return new float[]{ s[0], s[1], s[2], aOut };
+    public static void in(float[] out, float[] backdrop, float[] source) {
+        in(out, 0, backdrop, 0, source, 0);
     }
 
-    public static float[] atop(float[] b, float[] s) {
-        float aOut = b[3];
-        if (aOut == 0.0f) return new float[]{ 0.0f, 0.0f, 0.0f, 0.0f };
+    public static void in(float[] out, int outOff, float[] backdrop, float[] source) {
+        in(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void in(float[] out, int outOff,
+                          float[] backdrop, int bOff,
+                          float[] source, int sOff) {
+        float aOut = source[sOff + 3] * backdrop[bOff + 3];
+        if (aOut == 0.0f) {
+            out[outOff] = out[outOff + 1] = out[outOff + 2] = out[outOff + 3] = 0.0f;
+            return;
+        }
+        out[outOff]     = source[sOff];
+        out[outOff + 1] = source[sOff + 1];
+        out[outOff + 2] = source[sOff + 2];
+        out[outOff + 3] = aOut;
+    }
+
+    // ── OUT ─────────────────────────────────────────────
+
+    public static float[] out(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        out(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void out(float[] out, float[] backdrop, float[] source) {
+        out(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void out(float[] out, int outOff, float[] backdrop, float[] source) {
+        out(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void out(float[] out, int outOff,
+                           float[] backdrop, int bOff,
+                           float[] source, int sOff) {
+        float aOut = source[sOff + 3] * (1.0f - backdrop[bOff + 3]);
+        if (aOut == 0.0f) {
+            out[outOff] = out[outOff + 1] = out[outOff + 2] = out[outOff + 3] = 0.0f;
+            return;
+        }
+        out[outOff]     = source[sOff];
+        out[outOff + 1] = source[sOff + 1];
+        out[outOff + 2] = source[sOff + 2];
+        out[outOff + 3] = aOut;
+    }
+
+    // ── ATOP ────────────────────────────────────────────
+
+    public static float[] atop(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        atop(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void atop(float[] out, float[] backdrop, float[] source) {
+        atop(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void atop(float[] out, int outOff, float[] backdrop, float[] source) {
+        atop(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void atop(float[] out, int outOff,
+                            float[] backdrop, int bOff,
+                            float[] source, int sOff) {
+        float aOut = backdrop[bOff + 3];
+        if (aOut == 0.0f) {
+            out[outOff] = out[outOff + 1] = out[outOff + 2] = out[outOff + 3] = 0.0f;
+            return;
+        }
         float invA = 1.0f / aOut;
-        float as = s[3];
-        return new float[]{
-                (s[0] * as + b[0] * (1.0f - as)) * invA,
-                (s[1] * as + b[1] * (1.0f - as)) * invA,
-                (s[2] * as + b[2] * (1.0f - as)) * invA,
-                aOut
-        };
+        float as = source[sOff + 3];
+        out[outOff]     = (source[sOff] * as + backdrop[bOff] * (1.0f - as)) * invA;
+        out[outOff + 1] = (source[sOff + 1] * as + backdrop[bOff + 1] * (1.0f - as)) * invA;
+        out[outOff + 2] = (source[sOff + 2] * as + backdrop[bOff + 2] * (1.0f - as)) * invA;
+        out[outOff + 3] = aOut;
     }
 
-    public static float[] destOver(float[] b, float[] s) { return over(s, b); }
-    public static float[] destIn(float[] b, float[] s)   { return in(s, b); }
-    public static float[] destOut(float[] b, float[] s)  { return out(s, b); }
-    public static float[] destAtop(float[] b, float[] s) { return atop(s, b); }
+    // ── DEST_OVER ──────────────────────────────────────
 
-    public static float[] xor(float[] b, float[] s) {
-        float ab = b[3], as = s[3];
+    public static float[] destOver(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        destOver(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void destOver(float[] out, float[] backdrop, float[] source) {
+        destOver(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void destOver(float[] out, int outOff, float[] backdrop, float[] source) {
+        destOver(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void destOver(float[] out, int outOff,
+                                float[] backdrop, int bOff,
+                                float[] source, int sOff) {
+        over(out, outOff, source, sOff, backdrop, bOff);  // 参数交换
+    }
+
+    // ── DEST_IN ────────────────────────────────────────
+
+    public static float[] destIn(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        destIn(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void destIn(float[] out, float[] backdrop, float[] source) {
+        destIn(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void destIn(float[] out, int outOff, float[] backdrop, float[] source) {
+        destIn(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void destIn(float[] out, int outOff,
+                              float[] backdrop, int bOff,
+                              float[] source, int sOff) {
+        in(out, outOff, source, sOff, backdrop, bOff);  // 参数交换
+    }
+
+    // ── DEST_OUT ──────────────────────────────────────
+
+    public static float[] destOut(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        destOut(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void destOut(float[] out, float[] backdrop, float[] source) {
+        destOut(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void destOut(float[] out, int outOff, float[] backdrop, float[] source) {
+        destOut(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void destOut(float[] out, int outOff,
+                               float[] backdrop, int bOff,
+                               float[] source, int sOff) {
+        out(out, outOff, source, sOff, backdrop, bOff);  // 参数交换
+    }
+
+    // ── DEST_ATOP ──────────────────────────────────────
+
+    public static float[] destAtop(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        destAtop(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void destAtop(float[] out, float[] backdrop, float[] source) {
+        destAtop(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void destAtop(float[] out, int outOff, float[] backdrop, float[] source) {
+        destAtop(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void destAtop(float[] out, int outOff,
+                                float[] backdrop, int bOff,
+                                float[] source, int sOff) {
+        atop(out, outOff, source, sOff, backdrop, bOff);  // 参数交换
+    }
+
+    // ── XOR ─────────────────────────────────────────────
+
+    public static float[] xor(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        xor(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void xor(float[] out, float[] backdrop, float[] source) {
+        xor(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void xor(float[] out, int outOff, float[] backdrop, float[] source) {
+        xor(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void xor(float[] out, int outOff,
+                           float[] backdrop, int bOff,
+                           float[] source, int sOff) {
+        float ab = backdrop[bOff + 3];
+        float as = source[sOff + 3];
         float aOut = as * (1.0f - ab) + ab * (1.0f - as);
-        if (aOut == 0.0f) return new float[]{ 0.0f, 0.0f, 0.0f, 0.0f };
+        if (aOut == 0.0f) {
+            out[outOff] = out[outOff + 1] = out[outOff + 2] = out[outOff + 3] = 0.0f;
+            return;
+        }
         float invA = 1.0f / aOut;
-        return new float[]{
-                (s[0] * as * (1.0f - ab) + b[0] * ab * (1.0f - as)) * invA,
-                (s[1] * as * (1.0f - ab) + b[1] * ab * (1.0f - as)) * invA,
-                (s[2] * as * (1.0f - ab) + b[2] * ab * (1.0f - as)) * invA,
-                aOut
-        };
+        out[outOff]     = (source[sOff] * as * (1.0f - ab) + backdrop[bOff] * ab * (1.0f - as)) * invA;
+        out[outOff + 1] = (source[sOff + 1] * as * (1.0f - ab) + backdrop[bOff + 1] * ab * (1.0f - as)) * invA;
+        out[outOff + 2] = (source[sOff + 2] * as * (1.0f - ab) + backdrop[bOff + 2] * ab * (1.0f - as)) * invA;
+        out[outOff + 3] = aOut;
     }
 
-    public static float[] lighter(float[] b, float[] s) {
-        float ab = b[3], as = s[3];
-        float aOut = (as + ab < 1.0f) ? (as + ab) : 1.0f; // 替代 Math.min
-        if (aOut == 0.0f) return new float[]{ 0.0f, 0.0f, 0.0f, 0.0f };
-        float invA = 1.0f / aOut;
-        return new float[]{
-                (s[0] * as + b[0] * ab) * invA,
-                (s[1] * as + b[1] * ab) * invA,
-                (s[2] * as + b[2] * ab) * invA,
-                aOut
-        };
+    // ── LIGHTER ─────────────────────────────────────────
+
+    public static float[] lighter(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        lighter(out, 0, backdrop, 0, source, 0);
+        return out;
     }
 
-    /**
-     * 根据操作名执行 Porter‑Duff 合成。
-     * @param op 操作名称常量
-     * @param backdrop 背景 RGBA (float[4])
-     * @param source 源 RGBA (float[4])
-     * @return 合成结果 RGBA (float[4])
-     */
+    public static void lighter(float[] out, float[] backdrop, float[] source) {
+        lighter(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void lighter(float[] out, int outOff, float[] backdrop, float[] source) {
+        lighter(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void lighter(float[] out, int outOff,
+                               float[] backdrop, int bOff,
+                               float[] source, int sOff) {
+        float ab = backdrop[bOff + 3];
+        float as = source[sOff + 3];
+        float aOut = Math.min(as + ab, 1.0f);
+        if (aOut == 0.0f) {
+            out[outOff] = out[outOff + 1] = out[outOff + 2] = out[outOff + 3] = 0.0f;
+            return;
+        }
+        float invA = 1.0f / aOut;
+        out[outOff]     = (source[sOff] * as + backdrop[bOff] * ab) * invA;
+        out[outOff + 1] = (source[sOff + 1] * as + backdrop[bOff + 1] * ab) * invA;
+        out[outOff + 2] = (source[sOff + 2] * as + backdrop[bOff + 2] * ab) * invA;
+        out[outOff + 3] = aOut;
+    }
+
+    // ── COMPOSITE (调度) ──────────────────────────────
+
     public static float[] composite(String op, float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        composite(op, out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void composite(String op, float[] out, float[] backdrop, float[] source) {
+        composite(op, out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void composite(String op, float[] out, int outOff, float[] backdrop, float[] source) {
+        composite(op, out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void composite(String op, float[] out, int outOff,
+                                 float[] backdrop, int bOff,
+                                 float[] source, int sOff) {
         switch (op) {
-            case CLEAR:      return clear(backdrop, source);
-            case SOURCE:     return source(backdrop, source);
-            case DEST:       return dest(backdrop, source);
-            case OVER:       return over(backdrop, source);
-            case IN:         return in(backdrop, source);
-            case OUT:        return out(backdrop, source);
-            case ATOP:       return atop(backdrop, source);
-            case DEST_OVER:  return destOver(backdrop, source);
-            case DEST_IN:    return destIn(backdrop, source);
-            case DEST_OUT:   return destOut(backdrop, source);
-            case DEST_ATOP:  return destAtop(backdrop, source);
-            case XOR:        return xor(backdrop, source);
-            case LIGHTER:    return lighter(backdrop, source);
+            case CLEAR:      clear(out, outOff, backdrop, bOff, source, sOff); break;
+            case SOURCE:     source(out, outOff, backdrop, bOff, source, sOff); break;
+            case DEST:       dest(out, outOff, backdrop, bOff, source, sOff); break;
+            case OVER:       over(out, outOff, backdrop, bOff, source, sOff); break;
+            case IN:         in(out, outOff, backdrop, bOff, source, sOff); break;
+            case OUT:        out(out, outOff, backdrop, bOff, source, sOff); break;
+            case ATOP:       atop(out, outOff, backdrop, bOff, source, sOff); break;
+            case DEST_OVER:  destOver(out, outOff, backdrop, bOff, source, sOff); break;
+            case DEST_IN:    destIn(out, outOff, backdrop, bOff, source, sOff); break;
+            case DEST_OUT:   destOut(out, outOff, backdrop, bOff, source, sOff); break;
+            case DEST_ATOP:  destAtop(out, outOff, backdrop, bOff, source, sOff); break;
+            case XOR:        xor(out, outOff, backdrop, bOff, source, sOff); break;
+            case LIGHTER:    lighter(out, outOff, backdrop, bOff, source, sOff); break;
             default:
                 throw new IllegalArgumentException("Unknown Porter-Duff operation: " + op);
         }

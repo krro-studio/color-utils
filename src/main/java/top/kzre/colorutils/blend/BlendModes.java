@@ -1,230 +1,539 @@
 package top.kzre.colorutils.blend;
 
+import top.kzre.krro.util.math.KMath;
+
 /**
- * 各混合模式的纯函数实现，操作 float[3] 无 alpha。
- * 所有方法均为静态，返回新数组。
- * 精度 float，无高阶函数，循环展开以提升性能。
+ * 各混合模式的纯函数实现，操作无 alpha 的 float[3] RGB 分量。
+ * 提供四种 API 风格，所有方法均为纯函数，线程安全。
  */
 public final class BlendModes {
 
     private BlendModes() {}
 
-    // 内联 clamp01
-    private static float clamp01(float v) {
-        if (v < 0.0f) return 0.0f;
-        if (v > 1.0f) return 1.0f;
-        return v;
-    }
+    // ── normal ──────────────────────────────────────────
 
-    // ── 基本模式 ───────────────────────────────────────────
     public static float[] normal(float[] backdrop, float[] source) {
-        return new float[]{ source[0], source[1], source[2] };
+        float[] out = new float[3];
+        normal(out, 0, backdrop, 0, source, 0);
+        return out;
     }
 
-    public static float[] multiply(float[] b, float[] s) {
-        float[] res = new float[3];
+    public static void normal(float[] out, float[] backdrop, float[] source) {
+        normal(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void normal(float[] out, int outOff, float[] backdrop, float[] source) {
+        normal(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void normal(float[] out, int outOff,
+                              float[] backdrop, int bOff,
+                              float[] source, int sOff) {
+        System.arraycopy(source, sOff, out, outOff, 3);
+    }
+
+    // ── multiply ──────────────────────────────────────
+
+    public static float[] multiply(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        multiply(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void multiply(float[] out, float[] backdrop, float[] source) {
+        multiply(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void multiply(float[] out, int outOff, float[] backdrop, float[] source) {
+        multiply(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void multiply(float[] out, int outOff,
+                                float[] backdrop, int bOff,
+                                float[] source, int sOff) {
+        out[outOff]     = backdrop[bOff] * source[sOff];
+        out[outOff + 1] = backdrop[bOff + 1] * source[sOff + 1];
+        out[outOff + 2] = backdrop[bOff + 2] * source[sOff + 2];
+    }
+
+    // ── screen ──────────────────────────────────────
+
+    public static float[] screen(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        screen(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void screen(float[] out, float[] backdrop, float[] source) {
+        screen(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void screen(float[] out, int outOff, float[] backdrop, float[] source) {
+        screen(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void screen(float[] out, int outOff,
+                              float[] backdrop, int bOff,
+                              float[] source, int sOff) {
+        float b0 = backdrop[bOff], b1 = backdrop[bOff + 1], b2 = backdrop[bOff + 2];
+        float s0 = source[sOff], s1 = source[sOff + 1], s2 = source[sOff + 2];
+        out[outOff]     = 1.0f - (1.0f - b0) * (1.0f - s0);
+        out[outOff + 1] = 1.0f - (1.0f - b1) * (1.0f - s1);
+        out[outOff + 2] = 1.0f - (1.0f - b2) * (1.0f - s2);
+    }
+
+    // ── darken ──────────────────────────────────────
+
+    public static float[] darken(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        darken(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void darken(float[] out, float[] backdrop, float[] source) {
+        darken(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void darken(float[] out, int outOff, float[] backdrop, float[] source) {
+        darken(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void darken(float[] out, int outOff,
+                              float[] backdrop, int bOff,
+                              float[] source, int sOff) {
+        out[outOff]     = Math.min(backdrop[bOff], source[sOff]);
+        out[outOff + 1] = Math.min(backdrop[bOff + 1], source[sOff + 1]);
+        out[outOff + 2] = Math.min(backdrop[bOff + 2], source[sOff + 2]);
+    }
+
+    // ── lighten ──────────────────────────────────────
+
+    public static float[] lighten(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        lighten(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void lighten(float[] out, float[] backdrop, float[] source) {
+        lighten(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void lighten(float[] out, int outOff, float[] backdrop, float[] source) {
+        lighten(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void lighten(float[] out, int outOff,
+                               float[] backdrop, int bOff,
+                               float[] source, int sOff) {
+        out[outOff]     = Math.max(backdrop[bOff], source[sOff]);
+        out[outOff + 1] = Math.max(backdrop[bOff + 1], source[sOff + 1]);
+        out[outOff + 2] = Math.max(backdrop[bOff + 2], source[sOff + 2]);
+    }
+
+    // ── difference ──────────────────────────────────────
+
+    public static float[] difference(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        difference(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void difference(float[] out, float[] backdrop, float[] source) {
+        difference(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void difference(float[] out, int outOff, float[] backdrop, float[] source) {
+        difference(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void difference(float[] out, int outOff,
+                                  float[] backdrop, int bOff,
+                                  float[] source, int sOff) {
+        out[outOff]     = Math.abs(backdrop[bOff] - source[sOff]);
+        out[outOff + 1] = Math.abs(backdrop[bOff + 1] - source[sOff + 1]);
+        out[outOff + 2] = Math.abs(backdrop[bOff + 2] - source[sOff + 2]);
+    }
+
+    // ── exclusion ──────────────────────────────────────
+
+    public static float[] exclusion(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        exclusion(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void exclusion(float[] out, float[] backdrop, float[] source) {
+        exclusion(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void exclusion(float[] out, int outOff, float[] backdrop, float[] source) {
+        exclusion(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void exclusion(float[] out, int outOff,
+                                 float[] backdrop, int bOff,
+                                 float[] source, int sOff) {
+        float b0 = backdrop[bOff], b1 = backdrop[bOff + 1], b2 = backdrop[bOff + 2];
+        float s0 = source[sOff], s1 = source[sOff + 1], s2 = source[sOff + 2];
+        out[outOff]     = b0 + s0 - 2.0f * b0 * s0;
+        out[outOff + 1] = b1 + s1 - 2.0f * b1 * s1;
+        out[outOff + 2] = b2 + s2 - 2.0f * b2 * s2;
+    }
+
+    // ── overlay ──────────────────────────────────────
+
+    public static float[] overlay(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        overlay(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void overlay(float[] out, float[] backdrop, float[] source) {
+        overlay(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void overlay(float[] out, int outOff, float[] backdrop, float[] source) {
+        overlay(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void overlay(float[] out, int outOff,
+                               float[] backdrop, int bOff,
+                               float[] source, int sOff) {
         for (int i = 0; i < 3; i++) {
-            res[i] = b[i] * s[i];
+            float b = backdrop[bOff + i];
+            float s = source[sOff + i];
+            out[outOff + i] = (b <= 0.5f) ? (2.0f * b * s) : (1.0f - 2.0f * (1.0f - b) * (1.0f - s));
         }
-        return res;
     }
 
-    public static float[] screen(float[] b, float[] s) {
-        float[] res = new float[3];
+    // ── hardLight ──────────────────────────────────────
+
+    public static float[] hardLight(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        hardLight(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void hardLight(float[] out, float[] backdrop, float[] source) {
+        hardLight(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void hardLight(float[] out, int outOff, float[] backdrop, float[] source) {
+        hardLight(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void hardLight(float[] out, int outOff,
+                                 float[] backdrop, int bOff,
+                                 float[] source, int sOff) {
+        // hardLight(backdrop, source) = overlay(source, backdrop)
+        overlay(out, outOff, source, sOff, backdrop, bOff);
+    }
+
+    // ── softLight ──────────────────────────────────────
+
+    public static float[] softLight(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        softLight(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void softLight(float[] out, float[] backdrop, float[] source) {
+        softLight(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void softLight(float[] out, int outOff, float[] backdrop, float[] source) {
+        softLight(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void softLight(float[] out, int outOff,
+                                 float[] backdrop, int bOff,
+                                 float[] source, int sOff) {
         for (int i = 0; i < 3; i++) {
-            res[i] = 1.0f - (1.0f - b[i]) * (1.0f - s[i]);
-        }
-        return res;
-    }
-
-    public static float[] darken(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            res[i] = b[i] < s[i] ? b[i] : s[i];
-        }
-        return res;
-    }
-
-    public static float[] lighten(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            res[i] = b[i] > s[i] ? b[i] : s[i];
-        }
-        return res;
-    }
-
-    public static float[] difference(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            res[i] = Math.abs(b[i] - s[i]);
-        }
-        return res;
-    }
-
-    public static float[] exclusion(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            res[i] = b[i] + s[i] - 2.0f * b[i] * s[i];
-        }
-        return res;
-    }
-
-    // ── 叠加组 ─────────────────────────────────────────────
-    public static float[] overlay(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            float bv = b[i], sv = s[i];
-            if (bv <= 0.5f) {
-                res[i] = 2.0f * bv * sv;
-            } else {
-                res[i] = 1.0f - 2.0f * (1.0f - bv) * (1.0f - sv);
-            }
-        }
-        return res;
-    }
-
-    public static float[] hardLight(float[] b, float[] s) {
-        return overlay(s, b); // 参数交换
-    }
-
-    public static float[] softLight(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            float bv = b[i], sv = s[i];
-            if (sv <= 0.5f) {
-                res[i] = bv - bv * (1.0f - 2.0f * sv) * (1.0f - bv);
+            float b = backdrop[bOff + i];
+            float s = source[sOff + i];
+            if (s <= 0.5f) {
+                out[outOff + i] = b - b * (1.0f - 2.0f * s) * (1.0f - b);
             } else {
                 float d;
-                if (bv <= 0.25f) {
-                    d = (16.0f * bv - 4.0f) / (4.0f - bv);
+                if (b <= 0.25f) {
+                    d = (16.0f * b - 4.0f) / (4.0f - b);
                 } else {
-                    d = (float) Math.sqrt(bv);
+                    d = (float) Math.sqrt(b);
                 }
-                res[i] = bv + (d - bv) * (2.0f * sv - 1.0f);
+                out[outOff + i] = b + (d - b) * (2.0f * s - 1.0f);
             }
         }
-        return res;
     }
 
-    // ── 减淡/加深组 ─────────────────────────────────────────
-    public static float[] colorDodge(float[] b, float[] s) {
-        float[] res = new float[3];
+    // ── colorDodge ──────────────────────────────────────
+
+    public static float[] colorDodge(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        colorDodge(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void colorDodge(float[] out, float[] backdrop, float[] source) {
+        colorDodge(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void colorDodge(float[] out, int outOff, float[] backdrop, float[] source) {
+        colorDodge(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void colorDodge(float[] out, int outOff,
+                                  float[] backdrop, int bOff,
+                                  float[] source, int sOff) {
         for (int i = 0; i < 3; i++) {
-            if (s[i] >= 1.0f) {
-                res[i] = 1.0f;
+            float s = source[sOff + i];
+            if (s >= 1.0f) {
+                out[outOff + i] = 1.0f;
             } else {
-                res[i] = clamp01(b[i] / (1.0f - s[i]));
+                out[outOff + i] = KMath.clamp01(backdrop[bOff + i] / (1.0f - s));
             }
         }
-        return res;
     }
 
-    public static float[] colorBurn(float[] b, float[] s) {
-        float[] res = new float[3];
+    // ── colorBurn ──────────────────────────────────────
+
+    public static float[] colorBurn(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        colorBurn(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void colorBurn(float[] out, float[] backdrop, float[] source) {
+        colorBurn(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void colorBurn(float[] out, int outOff, float[] backdrop, float[] source) {
+        colorBurn(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void colorBurn(float[] out, int outOff,
+                                 float[] backdrop, int bOff,
+                                 float[] source, int sOff) {
         for (int i = 0; i < 3; i++) {
-            if (s[i] <= 0.0f) {
-                res[i] = b[i];
+            float s = source[sOff + i];
+            if (s <= 0.0f) {
+                out[outOff + i] = backdrop[bOff + i];
             } else {
-                res[i] = clamp01(1.0f - (1.0f - b[i]) / s[i]);
+                out[outOff + i] = KMath.clamp01(1.0f - (1.0f - backdrop[bOff + i]) / s);
             }
         }
-        return res;
     }
 
-    public static float[] linearLight(float[] b, float[] s) {
-        float[] res = new float[3];
+    // ── linearLight ──────────────────────────────────────
+
+    public static float[] linearLight(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        linearLight(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void linearLight(float[] out, float[] backdrop, float[] source) {
+        linearLight(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void linearLight(float[] out, int outOff, float[] backdrop, float[] source) {
+        linearLight(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void linearLight(float[] out, int outOff,
+                                   float[] backdrop, int bOff,
+                                   float[] source, int sOff) {
         for (int i = 0; i < 3; i++) {
+            float b = backdrop[bOff + i];
+            float s = source[sOff + i];
+            float val = (s <= 0.5f) ? (b + 2.0f * s - 1.0f) : (b + 2.0f * (s - 0.5f));
+            out[outOff + i] = KMath.clamp01(val);
+        }
+    }
+
+    // ── vividLight ──────────────────────────────────────
+
+    public static float[] vividLight(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        vividLight(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void vividLight(float[] out, float[] backdrop, float[] source) {
+        vividLight(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void vividLight(float[] out, int outOff, float[] backdrop, float[] source) {
+        vividLight(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void vividLight(float[] out, int outOff,
+                                  float[] backdrop, int bOff,
+                                  float[] source, int sOff) {
+        for (int i = 0; i < 3; i++) {
+            float b = backdrop[bOff + i];
+            float s = source[sOff + i];
             float val;
-            if (s[i] <= 0.5f) {
-                val = b[i] + 2.0f * s[i] - 1.0f;
+            if (s <= 0.5f) {
+                float s2 = 2.0f * s;
+                val = (s2 <= 0.0f) ? b : KMath.clamp01(1.0f - (1.0f - b) / s2);
             } else {
-                val = b[i] + 2.0f * (s[i] - 0.5f);
+                float s2 = 2.0f * (s - 0.5f);
+                val = (s2 >= 1.0f) ? 1.0f : KMath.clamp01(b / (1.0f - s2));
             }
-            res[i] = clamp01(val);
+            out[outOff + i] = val;
         }
-        return res;
     }
 
-    public static float[] vividLight(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            float val;
-            if (s[i] <= 0.5f) {
-                float s2 = 2.0f * s[i];
-                if (s2 <= 0.0f) {
-                    val = b[i];
-                } else {
-                    val = 1.0f - (1.0f - b[i]) / s2;
-                }
-            } else {
-                float s2 = 2.0f * (s[i] - 0.5f);
-                if (s2 >= 1.0f) {
-                    val = 1.0f;
-                } else {
-                    val = b[i] / (1.0f - s2);
-                }
-            }
-            res[i] = clamp01(val);
-        }
-        return res;
+    // ── pinLight ──────────────────────────────────────
+
+    public static float[] pinLight(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        pinLight(out, 0, backdrop, 0, source, 0);
+        return out;
     }
 
-    public static float[] pinLight(float[] b, float[] s) {
-        float[] res = new float[3];
+    public static void pinLight(float[] out, float[] backdrop, float[] source) {
+        pinLight(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void pinLight(float[] out, int outOff, float[] backdrop, float[] source) {
+        pinLight(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void pinLight(float[] out, int outOff,
+                                float[] backdrop, int bOff,
+                                float[] source, int sOff) {
         for (int i = 0; i < 3; i++) {
-            if (s[i] <= 0.5f) {
-                float val = 2.0f * s[i];
-                res[i] = b[i] < val ? b[i] : val;
+            float b = backdrop[bOff + i];
+            float s = source[sOff + i];
+            if (s <= 0.5f) {
+                float val = 2.0f * s;
+                out[outOff + i] = Math.min(b, val);
             } else {
-                float val = 2.0f * (s[i] - 0.5f);
-                res[i] = b[i] > val ? b[i] : val;
+                float val = 2.0f * (s - 0.5f);
+                out[outOff + i] = Math.max(b, val);
             }
         }
-        return res;
     }
 
-    public static float[] hardMix(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            res[i] = (b[i] + s[i] <= 1.0f) ? 0.0f : 1.0f;
-        }
-        return res;
+    // ── hardMix ──────────────────────────────────────
+
+    public static float[] hardMix(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        hardMix(out, 0, backdrop, 0, source, 0);
+        return out;
     }
 
-    // ── 运算组 ─────────────────────────────────────────────
-    public static float[] subtract(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            res[i] = clamp01(b[i] - s[i]);
-        }
-        return res;
+    public static void hardMix(float[] out, float[] backdrop, float[] source) {
+        hardMix(out, 0, backdrop, 0, source, 0);
     }
 
-    public static float[] divide(float[] b, float[] s) {
-        float[] res = new float[3];
-        for (int i = 0; i < 3; i++) {
-            if (s[i] == 0.0f) {
-                res[i] = 1.0f;
-            } else {
-                res[i] = clamp01(b[i] / s[i]);
-            }
-        }
-        return res;
+    public static void hardMix(float[] out, int outOff, float[] backdrop, float[] source) {
+        hardMix(out, outOff, backdrop, 0, source, 0);
     }
 
-    public static float[] linearBurn(float[] b, float[] s) {
-        float[] res = new float[3];
+    public static void hardMix(float[] out, int outOff,
+                               float[] backdrop, int bOff,
+                               float[] source, int sOff) {
         for (int i = 0; i < 3; i++) {
-            res[i] = clamp01(b[i] + s[i] - 1.0f);
+            out[outOff + i] = (backdrop[bOff + i] + source[sOff + i] <= 1.0f) ? 0.0f : 1.0f;
         }
-        return res;
     }
 
-    public static float[] linearDodge(float[] b, float[] s) {
-        float[] res = new float[3];
+    // ── subtract ──────────────────────────────────────
+
+    public static float[] subtract(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        subtract(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void subtract(float[] out, float[] backdrop, float[] source) {
+        subtract(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void subtract(float[] out, int outOff, float[] backdrop, float[] source) {
+        subtract(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void subtract(float[] out, int outOff,
+                                float[] backdrop, int bOff,
+                                float[] source, int sOff) {
+        out[outOff]     = KMath.clamp01(backdrop[bOff] - source[sOff]);
+        out[outOff + 1] = KMath.clamp01(backdrop[bOff + 1] - source[sOff + 1]);
+        out[outOff + 2] = KMath.clamp01(backdrop[bOff + 2] - source[sOff + 2]);
+    }
+
+    // ── divide ──────────────────────────────────────
+
+    public static float[] divide(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        divide(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void divide(float[] out, float[] backdrop, float[] source) {
+        divide(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void divide(float[] out, int outOff, float[] backdrop, float[] source) {
+        divide(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void divide(float[] out, int outOff,
+                              float[] backdrop, int bOff,
+                              float[] source, int sOff) {
         for (int i = 0; i < 3; i++) {
-            res[i] = clamp01(b[i] + s[i]);
+            float s = source[sOff + i];
+            out[outOff + i] = (s == 0.0f) ? 1.0f : KMath.clamp01(backdrop[bOff + i] / s);
         }
-        return res;
+    }
+
+    // ── linearBurn ──────────────────────────────────────
+
+    public static float[] linearBurn(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        linearBurn(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void linearBurn(float[] out, float[] backdrop, float[] source) {
+        linearBurn(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void linearBurn(float[] out, int outOff, float[] backdrop, float[] source) {
+        linearBurn(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void linearBurn(float[] out, int outOff,
+                                  float[] backdrop, int bOff,
+                                  float[] source, int sOff) {
+        out[outOff]     = KMath.clamp01(backdrop[bOff] + source[sOff] - 1.0f);
+        out[outOff + 1] = KMath.clamp01(backdrop[bOff + 1] + source[sOff + 1] - 1.0f);
+        out[outOff + 2] = KMath.clamp01(backdrop[bOff + 2] + source[sOff + 2] - 1.0f);
+    }
+
+    // ── linearDodge ──────────────────────────────────────
+
+    public static float[] linearDodge(float[] backdrop, float[] source) {
+        float[] out = new float[3];
+        linearDodge(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void linearDodge(float[] out, float[] backdrop, float[] source) {
+        linearDodge(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void linearDodge(float[] out, int outOff, float[] backdrop, float[] source) {
+        linearDodge(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void linearDodge(float[] out, int outOff,
+                                   float[] backdrop, int bOff,
+                                   float[] source, int sOff) {
+        out[outOff]     = KMath.clamp01(backdrop[bOff] + source[sOff]);
+        out[outOff + 1] = KMath.clamp01(backdrop[bOff + 1] + source[sOff + 1]);
+        out[outOff + 2] = KMath.clamp01(backdrop[bOff + 2] + source[sOff + 2]);
     }
 }

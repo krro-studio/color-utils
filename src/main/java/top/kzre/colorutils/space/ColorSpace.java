@@ -49,8 +49,8 @@ public abstract class ColorSpace {
         float[] linear = MathUtils.matrixMultiply(inv, xyz);
         float[] rgb = new float[3];
         for (int i = 0; i < 3; i++) {
-            float val = gammaEncode(linear[i] > 0.0f ? linear[i] : 0.0f);
-            rgb[i] = (val > 1.0f) ? 1.0f : ((val < 0.0f) ? 0.0f : val);
+            float val = gammaEncode(Math.max(linear[i], 0.0f));
+            rgb[i] = (val > 1.0f) ? 1.0f : (Math.max(val, 0.0f));
         }
         return rgb;
     }
