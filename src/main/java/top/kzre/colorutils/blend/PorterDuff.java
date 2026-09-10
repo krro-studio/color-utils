@@ -121,6 +121,35 @@ public final class PorterDuff {
         out[outOff + 3] = aOut;
     }
 
+    // ── PRE-OVER ───────────────────────────────────────
+// out = src + dst * (1 - as)
+    public static float[] preOver(float[] backdrop, float[] source) {
+        float[] out = new float[4];
+        preOver(out, 0, backdrop, 0, source, 0);
+        return out;
+    }
+
+    public static void preOver(float[] out, float[] backdrop, float[] source) {
+        preOver(out, 0, backdrop, 0, source, 0);
+    }
+
+    public static void preOver(float[] out, int outOff, float[] backdrop, float[] source) {
+        preOver(out, outOff, backdrop, 0, source, 0);
+    }
+
+    public static void preOver(float[] out, int outOff,
+                               float[] backdrop, int bOff,
+                               float[] source, int sOff) {
+        float ab = backdrop[bOff + 3];
+        float as = source[sOff + 3];
+        float invAs = 1.0f - as;
+        out[outOff]     = source[sOff]     + backdrop[bOff]     * invAs;
+        out[outOff + 1] = source[sOff + 1] + backdrop[bOff + 1] * invAs;
+        out[outOff + 2] = source[sOff + 2] + backdrop[bOff + 2] * invAs;
+        out[outOff + 3] = as + ab * invAs;
+    }
+
+
     // ── IN ──────────────────────────────────────────────
 
     public static float[] in(float[] backdrop, float[] source) {

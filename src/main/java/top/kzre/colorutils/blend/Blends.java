@@ -157,4 +157,78 @@ public final class Blends {
             PorterDuff.over(out, outOff, backdropRGBA, bOff, out, outOff);
         }
     }
+
+
+    public static float[] blendWithPreAlpha(String mode, float[] backdropRGBA, float[] sourceRGBA) {
+        float[] out = new float[4];
+        blendWithPreAlpha(mode, out, 0, backdropRGBA, 0, sourceRGBA, 0, ThreadLocalRandom.current());
+        return out;
+    }
+
+    public static void blendWithPreAlpha(String mode, float[] out, float[] backdropRGBA, float[] sourceRGBA) {
+        blendWithPreAlpha(mode, out, 0, backdropRGBA, 0, sourceRGBA, 0, ThreadLocalRandom.current());
+    }
+
+    public static void blendWithPreAlpha(String mode, float[] out, int outOff,
+                                      float[] backdropRGBA, float[] sourceRGBA) {
+        blendWithPreAlpha(mode, out, outOff, backdropRGBA, 0, sourceRGBA, 0, ThreadLocalRandom.current());
+    }
+
+    public static void blendWithPreAlpha(String mode, float[] out, int outOff,
+                                      float[] backdropRGBA, int bOff,
+                                      float[] sourceRGBA, int sOff) {
+        blendWithPreAlpha(mode, out, outOff, backdropRGBA, bOff, sourceRGBA, sOff, ThreadLocalRandom.current());
+    }
+
+    public static float[] blendWithPreAlpha(String mode, float[] backdropRGBA,
+                                         float[] sourceRGBA, Random rng) {
+        float[] out = new float[4];
+        blendWithPreAlpha(mode, out, 0, backdropRGBA, 0, sourceRGBA, 0, rng);
+        return out;
+    }
+
+    public static void blendWithPreAlpha(String mode, float[] out,
+                                      float[] backdropRGBA,
+                                      float[] sourceRGBA, Random rng) {
+        blendWithPreAlpha(mode, out, 0, backdropRGBA, 0, sourceRGBA, 0, rng);
+    }
+
+    public static void blendWithPreAlpha(String mode, float[] out, int outOff,
+                                      float[] backdropRGBA,
+                                      float[] sourceRGBA, Random rng) {
+        blendWithPreAlpha(mode, out, outOff, backdropRGBA, 0, sourceRGBA, 0, rng);
+    }
+
+    public static void blendWithPreAlpha(String mode,
+                                         float[] out, int outOff,
+                                         float[] backdropRGBA, int bOff,
+                                         float[] sourceRGBA, int sOff,
+                                         Random rng) {
+        if (!DISSOLVE.equals(mode)) {
+            // 提取 RGB 分量，调用无 alpha 混合（写入 out[offset..offset+2]）
+            blend(mode,out, outOff,
+                    new float[]{backdropRGBA[bOff], backdropRGBA[bOff+1], backdropRGBA[bOff+2]},
+                    new float[]{sourceRGBA[sOff], sourceRGBA[sOff+1], sourceRGBA[sOff+2]});
+            // 写入 alpha（源透明度）
+            out[outOff + 3] = sourceRGBA[sOff + 3];
+            // 应用 Porter-Duff over（原地修改 out[offset..offset+3]）
+            PorterDuff.preOver(out, outOff, backdropRGBA, bOff, out, outOff);
+        } else {
+            // 溶解模式
+            float opacity = sourceRGBA[sOff + 3];
+            boolean pickSource = rng.nextFloat() < opacity;
+            if (pickSource) {
+                out[outOff]     = sourceRGBA[sOff];
+                out[outOff + 1] = sourceRGBA[sOff + 1];
+                out[outOff + 2] = sourceRGBA[sOff + 2];
+            } else {
+                out[outOff]     = backdropRGBA[bOff];
+                out[outOff + 1] = backdropRGBA[bOff + 1];
+                out[outOff + 2] = backdropRGBA[bOff + 2];
+            }
+            out[outOff + 3] = opacity;
+            // 应用 Porter-Duff over
+            PorterDuff.preOver(out, outOff, backdropRGBA, bOff, out, outOff);
+        }
+    }
 }
