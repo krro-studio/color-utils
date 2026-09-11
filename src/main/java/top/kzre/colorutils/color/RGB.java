@@ -2,6 +2,8 @@ package top.kzre.colorutils.color;
 
 import top.kzre.colorutils.MathUtils;
 
+import java.util.Arrays;
+
 public final class RGB {
     private RGB() {}
 
@@ -76,4 +78,34 @@ public final class RGB {
             return new float[]{y, y, y};
         }
     }
+
+    /**
+     * 原地预乘alpha
+     */
+    public static void preMultiAlpha(float[] pixel) {
+        float a = pixel[3];
+        if (a < 1e-6f) {
+            Arrays.fill(pixel, 0f);
+        } else {
+            pixel[0] *= a;
+            pixel[1] *= a;
+            pixel[2] *= a;
+        }
+    }
+
+    /**
+     * 原地反预乘alpha
+     */
+    public static void invPreMultiAlpha(float[] srcColor) {
+        float aCol = srcColor[3];
+        if (aCol > 1e-6f) {
+            float invA = 1.0f / aCol;
+            srcColor[0] *= invA;
+            srcColor[1] *= invA;
+            srcColor[2] *= invA;
+        } else {
+            Arrays.fill(srcColor, 0f);
+        }
+    }
+
 }
