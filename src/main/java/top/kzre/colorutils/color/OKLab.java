@@ -74,4 +74,18 @@ public final class OKLab {
         }
         return rgb;
     }
+
+    /**
+     * 在 OKLab 空间按 ratio 对两个颜色做矩形坐标线性插值。
+     * ratio 是 lab1 的权重，[0,1]；ratio=1 返回 lab1，ratio=0 返回 lab2。
+     */
+    public static float[] mix(float[] lab1, float[] lab2, float ratio) {
+        float t = MathUtils.clamp01(ratio);
+        float u = 1f - t;
+        return new float[]{
+                lab1[0] * t + lab2[0] * u,
+                lab1[1] * t + lab2[1] * u,
+                lab1[2] * t + lab2[2] * u
+        };
+    }
 }
