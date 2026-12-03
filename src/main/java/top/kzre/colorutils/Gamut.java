@@ -2,6 +2,7 @@ package top.kzre.colorutils;
 
 import top.kzre.colorutils.color.OKLab;
 import top.kzre.colorutils.space.ColorSpace;
+import top.kzre.krro.util.math.KMath;
 
 /**
  * 色域映射工具（float 精度）。
@@ -27,7 +28,7 @@ public final class Gamut {
     private static float[] clip(float[] rgb) {
         float[] res = new float[3];
         for (int i = 0; i < 3; i++) {
-            res[i] = MathUtils.clamp01(rgb[i]);
+            res[i] = KMath.clamp01(rgb[i]);
         }
         return res;
     }

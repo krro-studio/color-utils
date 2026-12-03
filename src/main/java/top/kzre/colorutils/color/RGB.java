@@ -1,6 +1,7 @@
 package top.kzre.colorutils.color;
 
 import top.kzre.colorutils.MathUtils;
+import top.kzre.krro.util.math.KMath;
 
 import java.util.Arrays;
 
@@ -29,6 +30,13 @@ public final class RGB {
 
     public static float[] withAlpha(float[] rgb, float a) {
         return new float[]{rgb[0], rgb[1], rgb[2], a};
+    }
+    public static float[] withAlpha(float[] rgb, float a, float[] out) {
+        out[0] = rgb[0];
+        out[1] = rgb[1];
+        out[2] = rgb[2];
+        out[3] = a;
+        return out;
     }
 
     public static float red(float[] c)   { return c[0]; }
@@ -60,9 +68,9 @@ public final class RGB {
 
     public static float[] clamp(float[] c) {
         return new float[]{
-                MathUtils.clamp01(c[0]),   // 需要 float clamp01
-                MathUtils.clamp01(c[1]),
-                MathUtils.clamp01(c[2])
+                KMath.clamp01(c[0]),   // 需要 float clamp01
+                KMath.clamp01(c[1]),
+                KMath.clamp01(c[2])
         };
     }
 

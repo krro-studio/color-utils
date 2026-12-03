@@ -1,6 +1,7 @@
 package top.kzre.colorutils.color;
 
 import top.kzre.colorutils.MathUtils;
+import top.kzre.krro.util.math.KMath;
 
 public final class OKLCh {
     private OKLCh() {}
@@ -53,7 +54,7 @@ public final class OKLCh {
      *  - 两侧色相走最短弧（shorter arc）后再插值。
      */
     public static float[] mix(float[] lch1, float[] lch2, float ratio) {
-        float t = MathUtils.clamp01(ratio);
+        float t = KMath.clamp01(ratio);
         float u = 1f - t;
 
         float L = lch1[0] * t + lch2[0] * u;

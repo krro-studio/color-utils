@@ -1,6 +1,7 @@
 package top.kzre.colorutils.color;
 
 import top.kzre.colorutils.MathUtils;
+import top.kzre.krro.util.math.KMath;
 
 public final class HSL {
     private HSL() {}
@@ -73,8 +74,8 @@ public final class HSL {
         }
         float h = h1 + t * dh;
         h = (h + 360.0f) % 360.0f;
-        float s = MathUtils.lerp(c1[1], c2[1], t);      // 假设 MathUtils 有 float lerp
-        float l = MathUtils.lerp(c1[2], c2[2], t);
+        float s = KMath.lerp(c1[1], c2[1], t);      // 假设 MathUtils 有 float lerp
+        float l = KMath.lerp(c1[2], c2[2], t);
         return new float[]{h, s, l};
     }
 }

@@ -2,6 +2,7 @@ package top.kzre.colorutils.tool;
 
 import top.kzre.colorutils.MathUtils;
 import top.kzre.colorutils.color.HSL;
+import top.kzre.krro.util.math.KMath;
 
 /**
  * 颜色字符串解析与格式化工具（float 精度）。
@@ -110,7 +111,7 @@ public final class ColorFormatter {
     // ── 格式化输出 ────────────────────────────────────────
 
     private static int toByte(float c) {
-        return Math.round(255.0f * MathUtils.clamp01(c));
+        return Math.round(255.0f * KMath.clamp01(c));
     }
 
     /**

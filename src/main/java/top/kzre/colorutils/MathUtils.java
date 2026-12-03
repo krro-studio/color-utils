@@ -1,5 +1,7 @@
 package top.kzre.colorutils;
 
+import top.kzre.krro.util.math.KMath;
+
 /**
  * 数学工具类，提供颜色处理所需的标量、向量和矩阵运算。
  * 精度 float，所有方法均为静态，类不可实例化。
@@ -7,21 +9,6 @@ package top.kzre.colorutils;
 public final class MathUtils {
 
     private MathUtils() {
-        throw new UnsupportedOperationException("Utility class");
-    }
-
-    // ── 数值范围与插值 ──────────────────────────────────────
-
-    public static float clamp(float lo, float hi, float x) {
-        return Math.max(lo, Math.min(hi, x));
-    }
-
-    public static float clamp01(float x) {
-        return clamp(0.0f, 1.0f, x);
-    }
-
-    public static float lerp(float a, float b, float t) {
-        return a + t * (b - a);
     }
 
     public static float[] lerpVec(float[] v1, float[] v2, float t) {
@@ -30,19 +17,9 @@ public final class MathUtils {
         }
         float[] result = new float[v1.length];
         for (int i = 0; i < v1.length; i++) {
-            result[i] = lerp(v1[i], v2[i], t);
+            result[i] = KMath.lerp(v1[i], v2[i], t);
         }
         return result;
-    }
-
-    // ── 角度换算 ────────────────────────────────────────────
-
-    public static float degToRad(float degrees) {
-        return degrees * ((float) Math.PI / 180.0f);
-    }
-
-    public static float radToDeg(float radians) {
-        return radians * (180.0f / (float) Math.PI);
     }
 
     // ── 特殊函数 ────────────────────────────────────────────

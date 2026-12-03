@@ -1,6 +1,7 @@
 package top.kzre.colorutils.tool;
 
 import top.kzre.colorutils.MathUtils;
+import top.kzre.krro.util.math.KMath;
 
 /**
  * 3D LUT 数据结构与核心操作（float 精度）。
@@ -47,9 +48,9 @@ public final class Lut3D {
      * @return 插值结果 [r,g,b] (float)
      */
     public static float[] trilinearInterpolate(Lut lut, float[] color) {
-        float r = MathUtils.clamp01(color[0]) * (lut.size - 1);
-        float g = MathUtils.clamp01(color[1]) * (lut.size - 1);
-        float b = MathUtils.clamp01(color[2]) * (lut.size - 1);
+        float r = KMath.clamp01(color[0]) * (lut.size - 1);
+        float g = KMath.clamp01(color[1]) * (lut.size - 1);
+        float b = KMath.clamp01(color[2]) * (lut.size - 1);
         int r0 = (int) r, r1 = Math.min(r0 + 1, lut.size - 1);
         int g0 = (int) g, g1 = Math.min(g0 + 1, lut.size - 1);
         int b0 = (int) b, b1 = Math.min(b0 + 1, lut.size - 1);
@@ -74,17 +75,17 @@ public final class Lut3D {
         float[] result = lerp3(c0, c1, db);
         // 钳制（虽然在值域内，但保险起见）
         return new float[]{
-                MathUtils.clamp01(result[0]),
-                MathUtils.clamp01(result[1]),
-                MathUtils.clamp01(result[2])
+                KMath.clamp01(result[0]),
+                KMath.clamp01(result[1]),
+                KMath.clamp01(result[2])
         };
     }
 
     private static float[] lerp3(float[] a, float[] b, float t) {
         return new float[]{
-                MathUtils.lerp(a[0], b[0], t),
-                MathUtils.lerp(a[1], b[1], t),
-                MathUtils.lerp(a[2], b[2], t)
+                KMath.lerp(a[0], b[0], t),
+                KMath.lerp(a[1], b[1], t),
+                KMath.lerp(a[2], b[2], t)
         };
     }
 
@@ -93,9 +94,9 @@ public final class Lut3D {
      * 对单个颜色应用四面体插值（精度高于三线性）。
      */
     public static float[] tetrahedralInterpolate(Lut lut, float[] color) {
-        float r = MathUtils.clamp01(color[0]) * (lut.size - 1);
-        float g = MathUtils.clamp01(color[1]) * (lut.size - 1);
-        float b = MathUtils.clamp01(color[2]) * (lut.size - 1);
+        float r = KMath.clamp01(color[0]) * (lut.size - 1);
+        float g = KMath.clamp01(color[1]) * (lut.size - 1);
+        float b = KMath.clamp01(color[2]) * (lut.size - 1);
         int r0 = (int) r, r1 = Math.min(r0 + 1, lut.size - 1);
         int g0 = (int) g, g1 = Math.min(g0 + 1, lut.size - 1);
         int b0 = (int) b, b1 = Math.min(b0 + 1, lut.size - 1);
@@ -172,7 +173,7 @@ public final class Lut3D {
 
     private static float[] clampResult(float[] raw) {
         for (int i = 0; i < 3; i++) {
-            raw[i] = MathUtils.clamp01(raw[i]);
+            raw[i] = KMath.clamp01(raw[i]);
         }
         return raw;
     }

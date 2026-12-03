@@ -1,6 +1,7 @@
 package top.kzre.colorutils.tool;
 
 import top.kzre.colorutils.MathUtils;
+import top.kzre.krro.util.math.KMath;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -28,7 +29,7 @@ public final class BitDepth {
 
     // ── 单位转换：浮点 ↔ 8位整数 ──────────────────────────
     public static int floatToUint8(float f) {
-        return Math.round(255.0f * MathUtils.clamp01(f));
+        return Math.round(255.0f * KMath.clamp01(f));
     }
 
     public static float uint8ToFloat(int i) {
@@ -37,7 +38,7 @@ public final class BitDepth {
 
     // ── 单位转换：浮点 ↔ 16位整数 ─────────────────────────
     public static int floatToUint16(float f) {
-        return Math.round(65535.0f * MathUtils.clamp01(f));
+        return Math.round(65535.0f * KMath.clamp01(f));
     }
 
     public static float uint16ToFloat(int i) {
@@ -46,7 +47,7 @@ public final class BitDepth {
 
     // ── 单位转换：浮点 ↔ 32位整数 ─────────────────────────
     public static long floatToUint32(float f) {
-        return Math.round(4294967295.0 * MathUtils.clamp01(f));
+        return Math.round(4294967295.0 * KMath.clamp01(f));
     }
 
     public static float uint32ToFloat(long i) {

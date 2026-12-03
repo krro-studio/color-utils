@@ -1,6 +1,7 @@
 package top.kzre.colorutils.color;
 
 import top.kzre.colorutils.MathUtils;
+import top.kzre.krro.util.math.KMath;
 
 public final class YCbCr {
     private YCbCr() {}
@@ -53,7 +54,7 @@ public final class YCbCr {
         float[][] mat = (std == Standard.BT601) ? BT601_INV : BT709_INV;
         float[] rgb = MathUtils.matrixMultiply(mat, ycbcr);
         for (int i = 0; i < 3; i++) {
-            rgb[i] = MathUtils.clamp01(rgb[i]);  // 或 (rgb[i] > 1.0f) ? 1.0f : ((rgb[i] < 0.0f) ? 0.0f : rgb[i])
+            rgb[i] = KMath.clamp01(rgb[i]);  // 或 (rgb[i] > 1.0f) ? 1.0f : ((rgb[i] < 0.0f) ? 0.0f : rgb[i])
         }
         return rgb;
     }

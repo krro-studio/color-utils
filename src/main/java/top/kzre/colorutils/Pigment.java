@@ -1,5 +1,7 @@
 package top.kzre.colorutils;
 
+import top.kzre.krro.util.math.KMath;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -101,7 +103,7 @@ public final class Pigment {
             R[i] = 1.0f + ks - (float) Math.sqrt(ks2 + 2.0f * ks);
         }
         for (int i = 0; i < 3; i++) {
-            R[i] = MathUtils.clamp01(R[i]);
+            R[i] = KMath.clamp01(R[i]);
         }
         return R;
     }
@@ -145,7 +147,7 @@ public final class Pigment {
             R[i] = 1.0f + ks - (float) Math.sqrt(ks2 + 2.0f * ks);
         }
         for (int i = 0; i < 3; i++) {
-            R[i] = MathUtils.clamp01(R[i]);
+            R[i] = KMath.clamp01(R[i]);
         }
         return R;
     }
@@ -158,7 +160,7 @@ public final class Pigment {
     public static float[] saundersonCorrect(float[] r, float K1, float K2) {
         float[] out = new float[3];
         for (int i = 0; i < 3; i++) {
-            float ri = MathUtils.clamp01(r[i]);
+            float ri = KMath.clamp01(r[i]);
             out[i] = K1 + ((1.0f - K1) * (1.0f - K2) * ri) / (1.0f - K2 * ri);
         }
         return out;

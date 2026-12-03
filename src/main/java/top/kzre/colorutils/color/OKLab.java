@@ -1,6 +1,7 @@
 package top.kzre.colorutils.color;
 
 import top.kzre.colorutils.MathUtils;
+import top.kzre.krro.util.math.KMath;
 
 public final class OKLab {
     private OKLab() {}
@@ -80,7 +81,7 @@ public final class OKLab {
      * ratio 是 lab1 的权重，[0,1]；ratio=1 返回 lab1，ratio=0 返回 lab2。
      */
     public static float[] mix(float[] lab1, float[] lab2, float ratio) {
-        float t = MathUtils.clamp01(ratio);
+        float t = KMath.clamp01(ratio);
         float u = 1f - t;
         return new float[]{
                 lab1[0] * t + lab2[0] * u,
